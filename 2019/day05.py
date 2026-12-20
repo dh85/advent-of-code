@@ -1,6 +1,9 @@
 from pathlib import Path
 
-from intcode import run_intcode
+if __package__:
+    from .intcode import parse_program, run_intcode
+else:
+    from intcode import parse_program, run_intcode
 
 
 def diagnostic_code(program: list[int], system_id: int) -> int:
@@ -15,12 +18,19 @@ def diagnostic_code(program: list[int], system_id: int) -> int:
     return outputs[-1]
 
 
-program = list(
-    map(int, Path("day05.txt").read_text().strip().split(","))
-)
+def part1(data: str) -> int:
+    program = parse_program(data)
 
-# Part 1
-print(diagnostic_code(program, 1))
+    return diagnostic_code(program, 1)
 
-# Part 2
-print(diagnostic_code(program, 5))
+
+def part2(data: str) -> int:
+    program = parse_program(data)
+
+    return diagnostic_code(program, 5)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

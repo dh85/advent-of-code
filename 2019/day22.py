@@ -25,9 +25,7 @@ def shuffle_transform(
                 b *= increment
 
             case _:
-                raise ValueError(
-                    f"Unknown instruction: {instruction}"
-                )
+                raise ValueError(f"Unknown instruction: {instruction}")
 
         a %= size
         b %= size
@@ -43,6 +41,7 @@ def card_position(
     a, b = transform
     return (a * card + b) % size
 
+
 def compose(
     outer: Shuffle,
     inner: Shuffle,
@@ -55,6 +54,7 @@ def compose(
         (a * c) % size,
         (a * d + b) % size,
     )
+
 
 def repeat_shuffle(
     transform: Shuffle,
@@ -72,6 +72,7 @@ def repeat_shuffle(
 
     return result
 
+
 def card_at_position(
     position: int,
     transform: Shuffle,
@@ -83,19 +84,31 @@ def card_at_position(
     return ((position - b) * inverse) % size
 
 
-instructions = Path("day22.txt").read_text().splitlines()
+def part1(data: str) -> int:
+    instructions = data.splitlines()
 
-# Part 1
-size = 10_007
-transform = shuffle_transform(instructions, size)
+    size = 10_007
 
-print(f"Part 1: {card_position(2019, transform, size)}")
+    transform = shuffle_transform(instructions, size)
 
-# Part 2
-size = 119_315_717_514_047
-repetitions = 101_741_582_076_661
+    return card_position(2019, transform, size)
 
-transform = shuffle_transform(instructions, size)
-repeated = repeat_shuffle(transform, repetitions, size)
 
-print(f"Part 2: {card_at_position(2020, repeated, size)}")
+def part2(data: str) -> int:
+    instructions = data.splitlines()
+
+    size = 119_315_717_514_047
+
+    repetitions = 101_741_582_076_661
+
+    transform = shuffle_transform(instructions, size)
+
+    repeated = repeat_shuffle(transform, repetitions, size)
+
+    return card_at_position(2020, repeated, size)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

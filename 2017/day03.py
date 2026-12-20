@@ -2,9 +2,14 @@ from math import isqrt
 from pathlib import Path
 
 NEIGHBOURS = (
-    -1 - 1j, -1j, 1 - 1j,
-    -1,            1,
-    -1 + 1j,  1j, 1 + 1j,
+    -1 - 1j,
+    -1j,
+    1 - 1j,
+    -1,
+    1,
+    -1 + 1j,
+    1j,
+    1 + 1j,
 )
 
 
@@ -35,10 +40,7 @@ def first_larger(target: int) -> int:
 
         position += direction
 
-        value = sum(
-            values.get(position + offset, 0)
-            for offset in NEIGHBOURS
-        )
+        value = sum(values.get(position + offset, 0) for offset in NEIGHBOURS)
 
         if value > target:
             return value
@@ -46,10 +48,19 @@ def first_larger(target: int) -> int:
         values[position] = value
 
 
-number = int(Path("day03.txt").read_text().strip())
+def part1(data: str) -> int:
+    number = int(data.strip())
 
-# Part 1
-print(spiral_distance(number))
+    return spiral_distance(number)
 
-# Part 2
-print(first_larger(number))
+
+def part2(data: str) -> int:
+    number = int(data.strip())
+
+    return first_larger(number)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

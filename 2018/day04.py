@@ -31,18 +31,26 @@ def sleep_records(records: list[str]) -> dict[int, Counter[int]]:
     return sleep
 
 
-records = Path("day04.txt").read_text().splitlines()
+def solve(data: str) -> tuple[int, int]:
+    records = data.splitlines()
 
-sleep = sleep_records(records)
+    sleep = sleep_records(records)
 
-# Part 1 — Guard with the greatest total sleep time.
-guard1 = max(sleep, key=lambda g: sum(sleep[g].values()))
-minute1, _ = sleep[guard1].most_common(1)[0]
+    guard1 = max(sleep, key=lambda g: sum(sleep[g].values()))
 
-print(guard1 * minute1)
+    minute1, _ = sleep[guard1].most_common(1)[0]
 
-# Part 2 — Guard most frequently asleep on a particular minute.
-guard2 = max(sleep, key=lambda g: max(sleep[g].values()))
-minute2, _ = sleep[guard2].most_common(1)[0]
+    answer1 = guard1 * minute1
 
-print(guard2 * minute2)
+    guard2 = max(sleep, key=lambda g: max(sleep[g].values()))
+
+    minute2, _ = sleep[guard2].most_common(1)[0]
+
+    return answer1, guard2 * minute2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

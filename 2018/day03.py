@@ -34,15 +34,18 @@ def intact_claim(
     raise ValueError("No intact claim found")
 
 
-claims = [
-    parse_claim(line)
-    for line in Path("day03.txt").read_text().splitlines()
-]
+def solve(data: str) -> tuple[int, int]:
+    claims = [parse_claim(line) for line in data.splitlines()]
 
-fabric = build_fabric(claims)
+    fabric = build_fabric(claims)
 
-# Part 1
-print(sum(count >= 2 for count in fabric.values()))
+    answer1 = sum(count >= 2 for count in fabric.values())
 
-# Part 2
-print(intact_claim(claims, fabric))
+    return answer1, intact_claim(claims, fabric)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

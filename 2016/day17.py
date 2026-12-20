@@ -37,9 +37,7 @@ def explore(passcode: str) -> tuple[str, int]:
 
         doors = hasher.hexdigest()[:4]
 
-        for (direction, dx, dy), door in zip(
-            DIRECTIONS, doors, strict=True
-        ):
+        for (direction, dx, dy), door in zip(DIRECTIONS, doors, strict=True):
             nx, ny = x + dx, y + dy
 
             if door in OPEN and 0 <= nx < 4 and 0 <= ny < 4:
@@ -51,9 +49,16 @@ def explore(passcode: str) -> tuple[str, int]:
     return shortest, longest
 
 
-passcode = Path("day17.txt").read_text().strip()
+def solve(data: str) -> tuple[str, int]:
+    passcode = data.strip()
 
-part1, part2 = explore(passcode)
+    part1, part2 = explore(passcode)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

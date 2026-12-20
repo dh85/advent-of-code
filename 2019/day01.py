@@ -14,13 +14,19 @@ def total_fuel_required(mass: int) -> int:
     return total
 
 
-masses = [
-    int(line)
-    for line in Path("day01.txt").read_text().splitlines()
-]
+def part1(data: str) -> int:
+    masses = [int(line) for line in data.splitlines()]
 
-# Part 1
-print(sum(fuel_required(mass) for mass in masses))
+    return sum(fuel_required(mass) for mass in masses)
 
-# Part 2
-print(sum(total_fuel_required(mass) for mass in masses))
+
+def part2(data: str) -> int:
+    masses = [int(line) for line in data.splitlines()]
+
+    return sum(total_fuel_required(mass) for mass in masses)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

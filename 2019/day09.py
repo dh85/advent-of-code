@@ -1,6 +1,9 @@
 from pathlib import Path
 
-from intcode import run_intcode
+if __package__:
+    from .intcode import parse_program, run_intcode
+else:
+    from intcode import parse_program, run_intcode
 
 
 def boost(program: list[int], mode: int) -> int:
@@ -12,12 +15,19 @@ def boost(program: list[int], mode: int) -> int:
     return outputs[0]
 
 
-program = list(
-    map(int, Path("day09.txt").read_text().strip().split(","))
-)
+def part1(data: str) -> int:
+    program = parse_program(data)
 
-# Part 1
-print(boost(program, 1))
+    return boost(program, 1)
 
-# Part 2
-print(boost(program, 2))
+
+def part2(data: str) -> int:
+    program = parse_program(data)
+
+    return boost(program, 2)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

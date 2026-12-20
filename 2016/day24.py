@@ -75,11 +75,23 @@ def shortest_route(
     return visit(0, remaining)
 
 
-grid = Path("day24.txt").read_text().splitlines()
-distances = distance_matrix(grid)
+def part1(data: str) -> int:
+    grid = data.splitlines()
 
-# Part 1 — Visit every location
-print(shortest_route(distances))
+    distances = distance_matrix(grid)
 
-# Part 2 — Visit every location and return to zero
-print(shortest_route(distances, return_to_start=True))
+    return shortest_route(distances)
+
+
+def part2(data: str) -> int:
+    grid = data.splitlines()
+
+    distances = distance_matrix(grid)
+
+    return shortest_route(distances, return_to_start=True)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

@@ -1,41 +1,41 @@
 from pathlib import Path
 
-from intcode import Intcode
+if __package__:
+    from .intcode import ExecutionStatus, Intcode, parse_program
+else:
+    from intcode import ExecutionStatus, Intcode, parse_program
 
 NETWORK_SIZE = 50
+
 NAT_ADDRESS = 255
+
 NO_INPUT = -1
 
 
 def poll(computer: Intcode) -> int | None:
-    output = computer.run_until_output()
+    status, output = computer.run_until_event()
 
-    if computer.halted:
+    if status is ExecutionStatus.HALTED:
         raise RuntimeError("NIC unexpectedly halted")
 
-    if output is not None:
+    if status is ExecutionStatus.OUTPUT:
         return output
 
     # The computer is requesting input with an empty queue.
     computer.inputs.append(NO_INPUT)
 
-    output = computer.run_until_output()
+    status, output = computer.run_until_event()
 
-    if computer.halted:
+    if status is ExecutionStatus.HALTED:
         raise RuntimeError("NIC unexpectedly halted")
 
     return output
 
 
 def run_network(program: list[int]) -> tuple[int, int]:
-    computers = [
-        Intcode(program, [address])
-        for address in range(NETWORK_SIZE)
-    ]
+    computers = [Intcode(program, [address]) for address in range(NETWORK_SIZE)]
 
-    buffers: list[list[int]] = [
-        [] for _ in range(NETWORK_SIZE)
-    ]
+    buffers: list[list[int]] = [[] for _ in range(NETWORK_SIZE)]
 
     nat: tuple[int, int] | None = None
     first_nat_y: int | None = None
@@ -44,9 +44,7 @@ def run_network(program: list[int]) -> tuple[int, int]:
     while True:
         idle = True
 
-        for computer, buffer in zip(
-            computers, buffers, strict=True
-        ):
+        for computer, buffer in zip(computers, buffers, strict=True):
             if computer.inputs:
                 idle = False
 
@@ -74,9 +72,7 @@ def run_network(program: list[int]) -> tuple[int, int]:
                 computers[destination].inputs.extend((x, y))
 
             else:
-                raise ValueError(
-                    f"Invalid network address: {destination}"
-                )
+                raise ValueError(f"Invalid network address: {destination}")
 
         # Check whether the entire network is idle.
         if (
@@ -98,12 +94,16 @@ def run_network(program: list[int]) -> tuple[int, int]:
         last_delivered_y = y
 
 
-program = [
-    int(value)
-    for value in Path("day23.txt").read_text().strip().split(",")
-]
+def solve(data: str) -> tuple[int, int]:
+    program = parse_program(data)
 
-part1, part2 = run_network(program)
+    part1, part2 = run_network(program)
 
-print(f"Part 1: {part1}")
-print(f"Part 2: {part2}")
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

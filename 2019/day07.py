@@ -1,7 +1,10 @@
 from itertools import permutations
 from pathlib import Path
 
-from intcode import Intcode, run_intcode
+if __package__:
+    from .intcode import Intcode, parse_program, run_intcode
+else:
+    from intcode import Intcode, parse_program, run_intcode
 
 
 def thruster_signal(
@@ -25,10 +28,7 @@ def feedback_signal(
     program: list[int],
     phases: tuple[int, ...],
 ) -> int:
-    amplifiers = [
-        Intcode(program, [phase])
-        for phase in phases
-    ]
+    amplifiers = [Intcode(program, [phase]) for phase in phases]
 
     amplifiers[0].inputs.append(0)
 
@@ -44,9 +44,7 @@ def feedback_signal(
             output = amplifier.run_until_output()
 
             if output is not None:
-                next_amplifier = amplifiers[
-                    (i + 1) % len(amplifiers)
-                ]
+                next_amplifier = amplifiers[(i + 1) % len(amplifiers)]
 
                 next_amplifier.inputs.append(output)
                 produced_output = True
@@ -63,18 +61,21 @@ def feedback_signal(
     return last_output
 
 
-program = list(
-    map(int, Path("day07.txt").read_text().strip().split(","))
-)
+def part1(data: str) -> int:
+    program = parse_program(data)
 
-# Part 1
-print(max(
-    thruster_signal(program, phases)
-    for phases in permutations(range(5))
-))
+    return max(thruster_signal(program, phases) for phases in permutations(range(5)))
 
-# Part 2
-print(max(
-    feedback_signal(program, phases)
-    for phases in permutations(range(5, 10))
-))
+
+def part2(data: str) -> int:
+    program = parse_program(data)
+
+    return max(
+        feedback_signal(program, phases) for phases in permutations(range(5, 10))
+    )
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

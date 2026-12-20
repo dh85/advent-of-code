@@ -17,10 +17,19 @@ def first_repeated_frequency(changes: list[int]) -> int:
     raise ValueError("No repeated frequency found")
 
 
-changes = list(map(int, Path("day01.txt").read_text().split()))
+def part1(data: str) -> int:
+    changes = list(map(int, data.split()))
 
-# Part 1
-print(sum(changes))
+    return sum(changes)
 
-# Part 2
-print(first_repeated_frequency(changes))
+
+def part2(data: str) -> int:
+    changes = list(map(int, data.split()))
+
+    return first_repeated_frequency(changes)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

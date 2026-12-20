@@ -22,13 +22,25 @@ def high_score(players: int, last_marble: int) -> int:
     return max(scores)
 
 
-players, last_marble = map(
-    int,
-    re.findall(r"\d+", Path("day09.txt").read_text()),
-)
+def part1(data: str) -> int:
+    players, last_marble = map(
+        int,
+        re.findall(r"\d+", data),
+    )
 
-# Part 1
-print(high_score(players, last_marble))
+    return high_score(players, last_marble)
 
-# Part 2
-print(high_score(players, last_marble * 100))
+
+def part2(data: str) -> int:
+    players, last_marble = map(
+        int,
+        re.findall(r"\d+", data),
+    )
+
+    return high_score(players, last_marble * 100)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

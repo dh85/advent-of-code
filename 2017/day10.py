@@ -27,24 +27,32 @@ def sparse_hash(
 
 
 def knot_hash(text: str) -> str:
-    lengths = list(text.encode("ascii")) + [17, 31, 73, 47, 23]
+    lengths = [*list(text.encode("ascii")), 17, 31, 73, 47, 23]
 
     sparse = sparse_hash(lengths, rounds=64)
 
-    dense = [
-        reduce(xor, sparse[i:i + 16])
-        for i in range(0, len(sparse), 16)
-    ]
+    dense = [reduce(xor, sparse[i : i + 16]) for i in range(0, len(sparse), 16)]
 
     return bytes(dense).hex()
 
 
-data = Path("day10.txt").read_text().strip()
+def part1(data: str) -> int:
+    data = data.strip()
 
-# Part 1
-lengths = list(map(int, data.split(",")))
-numbers = sparse_hash(lengths)
-print(numbers[0] * numbers[1])
+    lengths = list(map(int, data.split(",")))
 
-# Part 2
-print(knot_hash(data))
+    numbers = sparse_hash(lengths)
+
+    return numbers[0] * numbers[1]
+
+
+def part2(data: str) -> str:
+    data = data.strip()
+
+    return knot_hash(data)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

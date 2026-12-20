@@ -38,12 +38,21 @@ def count_combinations(
     return ways[target], minimum_ways[target]
 
 
-containers = list(map(
-    int,
-    Path("day17.txt").read_text().splitlines(),
-))
+def solve(data: str) -> tuple[int, int]:
+    containers = list(
+        map(
+            int,
+            data.splitlines(),
+        )
+    )
 
-part1, part2 = count_combinations(containers, TARGET)
+    part1, part2 = count_combinations(containers, TARGET)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

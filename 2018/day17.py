@@ -75,31 +75,30 @@ def simulate(clay: set[Position]) -> tuple[int, int]:
 
         # Water settles only if contained on both sides.
         if left_wall and right_wall:
-            settled.update(
-                (px, y) for px in range(left, right + 1)
-            )
+            settled.update((px, y) for px in range(left, right + 1))
             return True
 
         return False
 
     fill(500, 0)
 
-    reached_count = sum(
-        min_y <= y <= max_y
-        for _, y in reached
-    )
+    reached_count = sum(min_y <= y <= max_y for _, y in reached)
 
-    settled_count = sum(
-        min_y <= y <= max_y
-        for _, y in settled
-    )
+    settled_count = sum(min_y <= y <= max_y for _, y in settled)
 
     return reached_count, settled_count
 
 
-clay = parse_clay(Path("day17.txt").read_text())
+def solve(data: str) -> tuple[int, int]:
+    clay = parse_clay(data)
 
-part1, part2 = simulate(clay)
+    part1, part2 = simulate(clay)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

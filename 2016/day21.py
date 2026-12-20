@@ -15,9 +15,7 @@ def inverse_rotation(chars: list[str], letter: str) -> list[str]:
     current = chars.index(letter)
 
     candidates = [
-        i
-        for i in range(size)
-        if (i + position_rotation(i)) % size == current
+        i for i in range(size) if (i + position_rotation(i)) % size == current
     ]
 
     if len(candidates) != 1:
@@ -41,32 +39,23 @@ def scramble(
                 chars[i], chars[j] = chars[j], chars[i]
 
             case ["swap", "letter", x, "with", "letter", y]:
-                chars = [
-                    y if c == x else x if c == y else c
-                    for c in chars
-                ]
+                chars = [y if c == x else x if c == y else c for c in chars]
 
             case ["rotate", "left", steps, _]:
-                chars = rotate(
-                    chars, int(steps) if reverse else -int(steps)
-                )
+                chars = rotate(chars, int(steps) if reverse else -int(steps))
 
             case ["rotate", "right", steps, _]:
-                chars = rotate(
-                    chars, -int(steps) if reverse else int(steps)
-                )
+                chars = rotate(chars, -int(steps) if reverse else int(steps))
 
             case ["rotate", "based", "on", "position", "of", "letter", x]:
                 if reverse:
                     chars = inverse_rotation(chars, x)
                 else:
-                    chars = rotate(
-                        chars, position_rotation(chars.index(x))
-                    )
+                    chars = rotate(chars, position_rotation(chars.index(x)))
 
             case ["reverse", "positions", x, "through", y]:
                 i, j = int(x), int(y)
-                chars[i:j + 1] = reversed(chars[i:j + 1])
+                chars[i : j + 1] = reversed(chars[i : j + 1])
 
             case ["move", "position", x, "to", "position", y]:
                 i, j = int(x), int(y)
@@ -82,10 +71,19 @@ def scramble(
     return "".join(chars)
 
 
-instructions = Path("day21.txt").read_text().splitlines()
+def part1(data: str) -> str:
+    instructions = data.splitlines()
 
-# Part 1
-print(scramble("abcdefgh", instructions))
+    return scramble("abcdefgh", instructions)
 
-# Part 2
-print(scramble("fbgdceah", instructions, reverse=True))
+
+def part2(data: str) -> str:
+    instructions = data.splitlines()
+
+    return scramble("fbgdceah", instructions, reverse=True)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

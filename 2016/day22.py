@@ -5,10 +5,13 @@ from heapq import heappop, heappush
 from pathlib import Path
 
 type Point = tuple[int, int]
+
 type State = tuple[Point, Point]
+
 type QueueEntry = tuple[int, int, State]
 
 DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
 
 @dataclass(frozen=True)
 class Node:
@@ -25,10 +28,7 @@ def parse_nodes(text: str) -> list[Node]:
         r"(\d+)T\s+(\d+)T\s+(\d+)T"
     )
 
-    return [
-        Node(*map(int, match))
-        for match in pattern.findall(text)
-    ]
+    return [Node(*map(int, match)) for match in pattern.findall(text)]
 
 
 def count_viable_pairs(nodes: list[Node]) -> int:
@@ -47,6 +47,7 @@ def count_viable_pairs(nodes: list[Node]) -> int:
             total -= 1
 
     return total
+
 
 def manhattan(a: Point, b: Point) -> int:
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
@@ -70,11 +71,7 @@ def minimum_moves(nodes: list[Node]) -> int:
     empty: Point = (empty_node.x, empty_node.y)
 
     # Classify ordinary nodes and potentially immovable walls.
-    mobile = {
-        point
-        for point, node in grid.items()
-        if node.used <= empty_node.size
-    }
+    mobile = {point for point, node in grid.items() if node.used <= empty_node.size}
 
     walls = grid.keys() - mobile
 
@@ -107,18 +104,13 @@ def minimum_moves(nodes: list[Node]) -> int:
         for dx, dy in DIRECTIONS:
             neighbour = (x + dx, y + dy)
 
-            if (
-                neighbour in walls
-                and grid[wall].used <= grid[neighbour].avail
-            ):
+            if neighbour in walls and grid[wall].used <= grid[neighbour].avail:
                 raise ValueError("Data may move between walls")
 
     # Precompute valid movements.
     neighbours = {
         (x, y): [
-            (x + dx, y + dy)
-            for dx, dy in DIRECTIONS
-            if (x + dx, y + dy) in mobile
+            (x + dx, y + dy) for dx, dy in DIRECTIONS if (x + dx, y + dy) in mobile
         ]
         for x, y in mobile
     }
@@ -129,10 +121,7 @@ def minimum_moves(nodes: list[Node]) -> int:
         if goal == target:
             return 0
 
-        return (
-            manhattan(goal, target)
-            + max(0, manhattan(empty, goal) - 1)
-        )
+        return manhattan(goal, target) + max(0, manhattan(empty, goal) - 1)
 
     start: State = (empty, goal)
 
@@ -159,10 +148,7 @@ def minimum_moves(nodes: list[Node]) -> int:
             next_state: State = (source, next_goal)
             next_steps = steps + 1
 
-            if (
-                next_state in best
-                and best[next_state] <= next_steps
-            ):
+            if next_state in best and best[next_state] <= next_steps:
                 continue
 
             best[next_state] = next_steps
@@ -179,10 +165,19 @@ def minimum_moves(nodes: list[Node]) -> int:
     raise ValueError("No route to the target node")
 
 
-nodes = parse_nodes(Path("day22.txt").read_text())
+def part1(data: str) -> int:
+    nodes = parse_nodes(data)
 
-# Part 1
-print(count_viable_pairs(nodes))
+    return count_viable_pairs(nodes)
 
-# Part 2
-print(minimum_moves(nodes))
+
+def part2(data: str) -> int:
+    nodes = parse_nodes(data)
+
+    return minimum_moves(nodes)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

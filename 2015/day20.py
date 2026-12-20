@@ -12,26 +12,27 @@ def first_house(
     presents = [0] * (limit + 1)
 
     for elf in range(1, limit + 1):
-        end = (
-            min(limit, elf * max_visits)
-            if max_visits is not None
-            else limit
-        )
+        end = min(limit, elf * max_visits) if max_visits is not None else limit
 
         for house in range(elf, end + 1, elf):
             presents[house] += elf
 
-    return next(
-        house
-        for house in range(1, limit + 1)
-        if presents[house] >= goal
-    )
+    return next(house for house in range(1, limit + 1) if presents[house] >= goal)
 
 
-target = int(Path("day20.txt").read_text().strip())
+def part1(data: str) -> int:
+    target = int(data.strip())
 
-# Part 1
-print(first_house(target))
+    return first_house(target)
 
-# Part 2
-print(first_house(target, multiplier=11, max_visits=50))
+
+def part2(data: str) -> int:
+    target = int(data.strip())
+
+    return first_house(target, multiplier=11, max_visits=50)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

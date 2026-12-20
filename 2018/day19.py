@@ -1,74 +1,11 @@
 from math import isqrt
 from pathlib import Path
 
-type Instruction = tuple[str, int, int, int]
+if __package__:
+    from .elfcode import Instruction, execute, parse_program
+else:
+    from elfcode import Instruction, execute, parse_program
 
-def execute(
-    opcode: str,
-    registers: list[int],
-    a: int,
-    b: int,
-    c: int,
-) -> list[int]:
-    result = registers.copy()
-
-    match opcode:
-        case "addr":
-            result[c] = registers[a] + registers[b]
-        case "addi":
-            result[c] = registers[a] + b
-
-        case "mulr":
-            result[c] = registers[a] * registers[b]
-        case "muli":
-            result[c] = registers[a] * b
-
-        case "banr":
-            result[c] = registers[a] & registers[b]
-        case "bani":
-            result[c] = registers[a] & b
-
-        case "borr":
-            result[c] = registers[a] | registers[b]
-        case "bori":
-            result[c] = registers[a] | b
-
-        case "setr":
-            result[c] = registers[a]
-        case "seti":
-            result[c] = a
-
-        case "gtir":
-            result[c] = int(a > registers[b])
-        case "gtri":
-            result[c] = int(registers[a] > b)
-        case "gtrr":
-            result[c] = int(registers[a] > registers[b])
-
-        case "eqir":
-            result[c] = int(a == registers[b])
-        case "eqri":
-            result[c] = int(registers[a] == b)
-        case "eqrr":
-            result[c] = int(registers[a] == registers[b])
-
-        case _:
-            raise ValueError(f"Unknown opcode: {opcode}")
-
-    return result
-
-def parse_program(data: str) -> tuple[int, list[Instruction]]:
-    binding, *lines = data.strip().splitlines()
-
-    ip_register = int(binding.split()[1])
-
-    program: list[Instruction] = []
-
-    for line in lines:
-        opcode, a, b, c = line.split()
-        program.append((opcode, int(a), int(b), int(c)))
-
-    return ip_register, program
 
 def sum_divisors(number: int) -> int:
     total = 0
@@ -144,12 +81,19 @@ def run_program(
     return registers
 
 
-ip_register, program = parse_program(
-    Path("day19.txt").read_text()
-)
+def part1(data: str) -> int:
+    ip_register, program = parse_program(data)
 
-# Part 1: Original interpreter
-print(run_program(ip_register, program)[0])
+    return run_program(ip_register, program)[0]
 
-# Part 2: Optimised mathematical equivalent
-print(run_optimised(ip_register, program, initial_r0=1))
+
+def part2(data: str) -> int:
+    ip_register, program = parse_program(data)
+
+    return run_optimised(ip_register, program, initial_r0=1)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

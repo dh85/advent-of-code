@@ -2,6 +2,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 type Position = tuple[int, int]
+
 type Portals = dict[str, list[Position]]
 
 DIRECTIONS = [
@@ -19,11 +20,7 @@ def parse_maze(data: str) -> tuple[set[Position], Portals]:
         for x, tile in enumerate(row)
     }
 
-    passages = {
-        position
-        for position, tile in grid.items()
-        if tile == "."
-    }
+    passages = {position for position, tile in grid.items() if tile == "."}
 
     portals: Portals = defaultdict(list)
 
@@ -35,10 +32,7 @@ def parse_maze(data: str) -> tuple[set[Position], Portals]:
             if not (first.isupper() and second.isupper()):
                 continue
 
-            if dx < 0 or dy < 0:
-                label = second + first
-            else:
-                label = first + second
+            label = second + first if dx < 0 or dy < 0 else first + second
 
             portals[label].append((x, y))
             break
@@ -62,8 +56,8 @@ def portal_connections(portals: Portals) -> dict[Position, Position]:
 
 
 def shortest_path(passages: set[Position], portals: Portals) -> int:
-    start, = portals["AA"]
-    target, = portals["ZZ"]
+    (start,) = portals["AA"]
+    (target,) = portals["ZZ"]
 
     connections = portal_connections(portals)
 
@@ -78,10 +72,7 @@ def shortest_path(passages: set[Position], portals: Portals) -> int:
 
         x, y = position
 
-        neighbours = [
-            (x + dx, y + dy)
-            for dx, dy in DIRECTIONS
-        ]
+        neighbours = [(x + dx, y + dy) for dx, dy in DIRECTIONS]
 
         if position in connections:
             neighbours.append(connections[position])
@@ -94,6 +85,7 @@ def shortest_path(passages: set[Position], portals: Portals) -> int:
             queue.append((neighbour, distance + 1))
 
     raise ValueError("No path to the exit")
+
 
 def find_outer_portals(
     passages: set[Position],
@@ -111,12 +103,13 @@ def find_outer_portals(
         if x in (min_x, max_x) or y in (min_y, max_y)
     }
 
+
 def shortest_recursive_path(
     passages: set[Position],
     portals: Portals,
 ) -> int:
-    start, = portals["AA"]
-    target, = portals["ZZ"]
+    (start,) = portals["AA"]
+    (target,) = portals["ZZ"]
 
     connections = portal_connections(portals)
     outer = find_outer_portals(passages, portals)
@@ -135,21 +128,14 @@ def shortest_recursive_path(
 
         x, y = position
 
-        neighbours = [
-            ((x + dx, y + dy), level)
-            for dx, dy in DIRECTIONS
-        ]
+        neighbours = [((x + dx, y + dy), level) for dx, dy in DIRECTIONS]
 
         # Portal movement changes the recursion level.
         if position in connections:
-            new_level = level + (
-                -1 if position in outer else 1
-            )
+            new_level = level + (-1 if position in outer else 1)
 
             if new_level >= 0:
-                neighbours.append(
-                    (connections[position], new_level)
-                )
+                neighbours.append((connections[position], new_level))
 
         for neighbour, new_level in neighbours:
             if neighbour not in passages:
@@ -169,15 +155,24 @@ def shortest_recursive_path(
                 continue
 
             visited.add(state)
-            queue.append(
-                (neighbour, new_level, distance + 1)
-            )
+            queue.append((neighbour, new_level, distance + 1))
 
     raise ValueError("No recursive path to the exit")
 
-passages, portals = parse_maze(
-    Path("day20.txt").read_text()
-)
 
-print(f"Part 1: {shortest_path(passages, portals)}")
-print(f"Part 2: {shortest_recursive_path(passages, portals)}")
+def part1(data: str) -> int:
+    passages, portals = parse_maze(data)
+
+    return shortest_path(passages, portals)
+
+
+def part2(data: str) -> int:
+    passages, portals = parse_maze(data)
+
+    return shortest_recursive_path(passages, portals)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

@@ -1,12 +1,6 @@
 from itertools import count
 from pathlib import Path
 
-layers: dict[int, int] = {}
-
-for line in Path("day13.txt").read_text().splitlines():
-    depth, span = map(int, line.split(": "))
-    layers[depth] = span
-
 
 def severity(layers: dict[int, int], delay: int = 0) -> int:
     return sum(
@@ -20,10 +14,9 @@ def safe_delay(layers: dict[int, int]) -> int:
     if 1 in layers.values():
         raise ValueError("No safe delay exists")
 
-    constraints = sorted({
-        (2 * (span - 1), -depth % (2 * (span - 1)))
-        for depth, span in layers.items()
-    })
+    constraints = sorted(
+        {(2 * (span - 1), -depth % (2 * (span - 1))) for depth, span in layers.items()}
+    )
 
     for delay in count():
         for period, forbidden in constraints:
@@ -35,8 +28,27 @@ def safe_delay(layers: dict[int, int]) -> int:
     raise RuntimeError("No safe delay found")
 
 
-# Part 1
-print(severity(layers))
+def part1(data: str) -> int:
+    layers: dict[int, int] = {}
 
-# Part 2
-print(safe_delay(layers))
+    for line in data.splitlines():
+        depth, span = map(int, line.split(": "))
+        layers[depth] = span
+
+    return severity(layers)
+
+
+def part2(data: str) -> int:
+    layers: dict[int, int] = {}
+
+    for line in data.splitlines():
+        depth, span = map(int, line.split(": "))
+        layers[depth] = span
+
+    return safe_delay(layers)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

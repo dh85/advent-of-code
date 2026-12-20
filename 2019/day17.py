@@ -1,6 +1,9 @@
 from pathlib import Path
 
-from intcode import run_intcode
+if __package__:
+    from .intcode import decode_ascii, encode_ascii, parse_program, run_intcode
+else:
+    from intcode import decode_ascii, encode_ascii, parse_program, run_intcode
 
 type Position = tuple[int, int]
 
@@ -16,7 +19,7 @@ SCAFFOLD = "#^v<>"
 
 def camera_view(program: list[int]) -> str:
     _, outputs = run_intcode(program)
-    return "".join(map(chr, outputs)).rstrip("\n")
+    return decode_ascii(outputs).rstrip("\n")
 
 
 def find_scaffolds(view: str) -> set[Position]:
@@ -32,18 +35,13 @@ def find_intersections(scaffolds: set[Position]) -> set[Position]:
     return {
         (x, y)
         for x, y in scaffolds
-        if all(
-            (x + dx, y + dy) in scaffolds
-            for dx, dy in DIRECTIONS
-        )
+        if all((x + dx, y + dy) in scaffolds for dx, dy in DIRECTIONS)
     }
 
 
 def alignment_sum(scaffolds: set[Position]) -> int:
-    return sum(
-        x * y
-        for x, y in find_intersections(scaffolds)
-    )
+    return sum(x * y for x, y in find_intersections(scaffolds))
+
 
 type Routine = tuple[str, ...]
 
@@ -110,6 +108,7 @@ def trace_path(view: str, scaffolds: set[Position]) -> Routine:
 
     return tuple(path)
 
+
 FUNCTION_NAMES = ("A", "B", "C")
 
 
@@ -135,7 +134,7 @@ def compress_path(path: Routine) -> tuple[str, ...]:
             )
 
         # Try matching an existing movement function.
-        for name, routine in zip(FUNCTION_NAMES, routines):
+        for name, routine in zip(FUNCTION_NAMES, routines, strict=False):
             if path[index : index + len(routine)] == routine:
                 result = search(
                     index + len(routine),
@@ -182,6 +181,7 @@ def compress_path(path: Routine) -> tuple[str, ...]:
 
     return result
 
+
 def collect_dust(
     program: list[int],
     routines: tuple[str, ...],
@@ -190,7 +190,7 @@ def collect_dust(
     memory[0] = 2
 
     instructions = "\n".join((*routines, "n")) + "\n"
-    inputs = list(map(ord, instructions))
+    inputs = encode_ascii(instructions)
 
     _, outputs = run_intcode(memory, inputs)
 
@@ -200,22 +200,37 @@ def collect_dust(
     return outputs[-1]
 
 
-program = [
-    int(value)
-    for value in Path("day17.txt").read_text().strip().split(",")
-]
+def part1(data: str) -> int:
+    program = parse_program(data)
 
-view = camera_view(program)
-scaffolds = find_scaffolds(view)
+    view = camera_view(program)
 
-print(f"Part 1: {alignment_sum(scaffolds)}")
+    scaffolds = find_scaffolds(view)
 
-path = trace_path(view, scaffolds)
-routines = compress_path(path)
+    return alignment_sum(scaffolds)
 
-print(f"Main: {routines[0]}")
-print(f"A:    {routines[1]}")
-print(f"B:    {routines[2]}")
-print(f"C:    {routines[3]}")
 
-print(f"Part 2: {collect_dust(program, routines)}")
+def part2(data: str, *, verbose: bool = False) -> int:
+    program = parse_program(data)
+
+    view = camera_view(program)
+
+    scaffolds = find_scaffolds(view)
+
+    path = trace_path(view, scaffolds)
+
+    routines = compress_path(path)
+
+    if verbose:
+        print(f"Main: {routines[0]}")
+        print(f"A:    {routines[1]}")
+        print(f"B:    {routines[2]}")
+        print(f"C:    {routines[3]}")
+
+    return collect_dust(program, routines)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data, verbose=True)}")

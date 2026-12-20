@@ -21,10 +21,19 @@ def josephus_across(n: int) -> int:
     return 2 * n - 3 * power
 
 
-elves = int(Path("day19.txt").read_text().strip())
+def part1(data: str) -> int:
+    elves = int(data.strip())
 
-# Part 1
-print(josephus(elves))
+    return josephus(elves)
 
-# Part 2
-print(josephus_across(elves))
+
+def part2(data: str) -> int:
+    elves = int(data.strip())
+
+    return josephus_across(elves)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

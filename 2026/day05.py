@@ -59,10 +59,19 @@ def reachable_numbers(
     return visited
 
 
-buttons = Path("day05.txt").read_text().split()
+def part1(data: str) -> int:
+    buttons = data.split()
 
-# Part 1
-print(sum(reachable_numbers(buttons, presses=3)))
+    return sum(reachable_numbers(buttons, presses=3))
 
-# Part 2
-print(sum(reachable_numbers(buttons, max_value=9999)))
+
+def part2(data: str) -> int:
+    buttons = data.split()
+
+    return sum(reachable_numbers(buttons, max_value=9999))
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

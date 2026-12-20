@@ -3,6 +3,7 @@ from math import prod
 from pathlib import Path
 
 type Destination = tuple[str, int]
+
 type Rule = tuple[Destination, Destination]
 
 
@@ -20,9 +21,18 @@ def simulate(
                 bots[int(bot)].append(int(value))
 
             case [
-                "bot", bot, "gives", "low", "to",
-                low_type, low_id, "and", "high", "to",
-                high_type, high_id,
+                "bot",
+                bot,
+                "gives",
+                "low",
+                "to",
+                low_type,
+                low_id,
+                "and",
+                "high",
+                "to",
+                high_type,
+                high_id,
             ]:
                 rules[int(bot)] = (
                     (low_type, int(low_id)),
@@ -32,10 +42,7 @@ def simulate(
             case _:
                 raise ValueError(f"Invalid instruction: {instruction}")
 
-    ready = deque(
-        bot for bot, chips in bots.items()
-        if len(chips) == 2
-    )
+    ready = deque(bot for bot, chips in bots.items() if len(chips) == 2)
 
     comparisons: dict[tuple[int, int], int] = {}
 
@@ -47,9 +54,7 @@ def simulate(
 
         comparisons[low, high] = bot
 
-        for chip, (kind, destination) in zip(
-            (low, high), rules[bot], strict=True
-        ):
+        for chip, (kind, destination) in zip((low, high), rules[bot], strict=True):
             if kind == "output":
                 outputs[destination].append(chip)
 
@@ -65,11 +70,18 @@ def simulate(
     return comparisons, outputs
 
 
-instructions = Path("day10.txt").read_text().splitlines()
-comparisons, outputs = simulate(instructions)
+def solve(data: str) -> tuple[int, int]:
+    instructions = data.splitlines()
 
-# Part 1
-print(comparisons[17, 61])
+    comparisons, outputs = simulate(instructions)
 
-# Part 2
-print(prod(outputs[i][0] for i in range(3)))
+    answer1 = comparisons[17, 61]
+
+    return answer1, prod(outputs[i][0] for i in range(3))
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

@@ -19,10 +19,7 @@ def bathroom_code(
         if button != " "
     }
 
-    position = next(
-        point for point, button in keypad.items()
-        if button == "5"
-    )
+    position = next(point for point, button in keypad.items() if button == "5")
 
     code: list[str] = []
 
@@ -38,20 +35,19 @@ def bathroom_code(
     return "".join(code)
 
 
-instructions = Path("day02.txt").read_text().splitlines()
+def part1(data: str) -> str:
+    instructions = data.splitlines()
 
-# Part 1
-print(bathroom_code(instructions, [
-    "123",
-    "456",
-    "789",
-]))
+    return bathroom_code(instructions, ["123", "456", "789"])
 
-# Part 2
-print(bathroom_code(instructions, [
-    "  1",
-    " 234",
-    "56789",
-    " ABC",
-    "  D",
-]))
+
+def part2(data: str) -> str:
+    instructions = data.splitlines()
+
+    return bathroom_code(instructions, ["  1", " 234", "56789", " ABC", "  D"])
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

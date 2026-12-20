@@ -5,7 +5,9 @@ from heapq import heappop, heappush
 from pathlib import Path
 
 type Position = tuple[int, int]
+
 type Maze = dict[Position, str]
+
 type Graph = dict[Position, list[tuple[Position, int]]]
 
 DIRECTIONS = [
@@ -32,11 +34,7 @@ def key_bit(key: str) -> int:
 def split_vault(maze: Maze) -> Maze:
     maze = maze.copy()
 
-    x, y = next(
-        position
-        for position, tile in maze.items()
-        if tile == "@"
-    )
+    x, y = next(position for position, tile in maze.items() if tile == "@")
 
     for dy in range(-1, 2):
         for dx in range(-1, 2):
@@ -51,11 +49,7 @@ def split_vault(maze: Maze) -> Maze:
 
 
 def build_graph(maze: Maze) -> Graph:
-    points = {
-        position
-        for position, tile in maze.items()
-        if tile != "."
-    }
+    points = {position for position, tile in maze.items() if tile != "."}
 
     graph: Graph = {point: [] for point in points}
 
@@ -75,13 +69,9 @@ def build_graph(maze: Maze) -> Graph:
                 visited.add(neighbour)
 
                 if neighbour in points:
-                    graph[source].append(
-                        (neighbour, distance + 1)
-                    )
+                    graph[source].append((neighbour, distance + 1))
                 else:
-                    queue.append(
-                        (neighbour, distance + 1)
-                    )
+                    queue.append((neighbour, distance + 1))
 
     return graph
 
@@ -115,10 +105,7 @@ def reachable_keys(
 
             new_distance = distance + length
 
-            if (
-                neighbour not in distances
-                or new_distance < distances[neighbour]
-            ):
+            if neighbour not in distances or new_distance < distances[neighbour]:
                 distances[neighbour] = new_distance
                 heappush(queue, (new_distance, neighbour))
 
@@ -126,11 +113,7 @@ def reachable_keys(
 def shortest_key_collection(maze: Maze) -> int:
     graph = build_graph(maze)
 
-    starts = tuple(
-        position
-        for position, tile in maze.items()
-        if tile == "@"
-    )
+    starts = tuple(position for position, tile in maze.items() if tile == "@")
 
     all_keys = 0
 
@@ -143,9 +126,7 @@ def shortest_key_collection(maze: Maze) -> int:
         position: Position,
         collected: int,
     ) -> tuple[tuple[Position, int, int], ...]:
-        return tuple(
-            reachable_keys(maze, graph, position, collected)
-        )
+        return tuple(reachable_keys(maze, graph, position, collected))
 
     @cache
     def search(
@@ -158,14 +139,8 @@ def shortest_key_collection(maze: Maze) -> int:
         best: int | None = None
 
         for i, position in enumerate(positions):
-            for target, distance, bit in available_keys(
-                position, collected
-            ):
-                new_positions = (
-                    positions[:i]
-                    + (target,)
-                    + positions[i + 1 :]
-                )
+            for target, distance, bit in available_keys(position, collected):
+                new_positions = (*positions[:i], target, *positions[i + 1 :])
 
                 remaining = search(
                     new_positions,
@@ -190,7 +165,19 @@ def shortest_key_collection(maze: Maze) -> int:
     return result
 
 
-maze = parse_maze(Path("day18.txt").read_text())
+def part1(data: str) -> int:
+    maze = parse_maze(data)
 
-print(f"Part 1: {shortest_key_collection(maze)}")
-print(f"Part 2: {shortest_key_collection(split_vault(maze))}")
+    return shortest_key_collection(maze)
+
+
+def part2(data: str) -> int:
+    maze = parse_maze(data)
+
+    return shortest_key_collection(split_vault(maze))
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

@@ -33,40 +33,38 @@ def run_display(
                 mask = 1 << x
 
                 # Extract the column into a separate bitmask.
-                bits = sum(
-                    ((row >> x) & 1) << y
-                    for y, row in enumerate(rows)
-                )
+                bits = sum(((row >> x) & 1) << y for y, row in enumerate(rows))
 
                 bits = rotate(bits, int(amount), height)
 
                 # Write the rotated column back.
                 for y in range(height):
-                    rows[y] = (
-                        (rows[y] & ~mask)
-                        | (((bits >> y) & 1) << x)
-                    )
+                    rows[y] = (rows[y] & ~mask) | (((bits >> y) & 1) << x)
 
             case _:
                 raise ValueError(f"Invalid instruction: {instruction}")
 
     return rows
 
+
 def render_display(rows: list[int], width: int = 50) -> str:
     return "\n".join(
-        "".join(
-            "█" if row & (1 << x) else " "
-            for x in range(width)
-        )
-        for row in rows
+        "".join("█" if row & (1 << x) else " " for x in range(width)) for row in rows
     )
 
 
-instructions = Path("day08.txt").read_text().splitlines()
-screen = run_display(instructions)
+def solve(data: str) -> tuple[int, str]:
+    instructions = data.splitlines()
 
-# Part 1
-print(sum(row.bit_count() for row in screen))
+    screen = run_display(instructions)
 
-# Part 2
-print(render_display(screen))
+    answer1 = sum(row.bit_count() for row in screen)
+
+    return answer1, render_display(screen)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

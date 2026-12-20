@@ -34,9 +34,7 @@ def ideal_entanglement(weights: list[int], groups: int) -> int:
             weight = weights[bit.bit_length() - 1]
 
             if weight <= required:
-                for tail in subset_masks(
-                    available, required - weight
-                ):
+                for tail in subset_masks(available, required - weight):
                     yield bit | tail
 
     @cache
@@ -101,13 +99,29 @@ def ideal_entanglement(weights: list[int], groups: int) -> int:
     raise ValueError("No valid package arrangement found")
 
 
-weights = list(map(
-    int,
-    Path("day24.txt").read_text().splitlines(),
-))
+def part1(data: str) -> int:
+    weights = list(
+        map(
+            int,
+            data.splitlines(),
+        )
+    )
 
-# Part 1 — Three equally weighted groups
-print(ideal_entanglement(weights, groups=3))
+    return ideal_entanglement(weights, groups=3)
 
-# Part 2 — Four equally weighted groups
-print(ideal_entanglement(weights, groups=4))
+
+def part2(data: str) -> int:
+    weights = list(
+        map(
+            int,
+            data.splitlines(),
+        )
+    )
+
+    return ideal_entanglement(weights, groups=4)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

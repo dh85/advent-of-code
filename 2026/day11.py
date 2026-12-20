@@ -43,16 +43,10 @@ def parse_instruction(line: str) -> Instruction:
 
 def execute(program: list[Instruction], acc: int) -> int:
     for instruction in program:
-        if (
-            instruction.condition == "<"
-            and acc >= instruction.threshold
-        ):
+        if instruction.condition == "<" and acc >= instruction.threshold:
             continue
 
-        if (
-            instruction.condition == ">"
-            and acc <= instruction.threshold
-        ):
+        if instruction.condition == ">" and acc <= instruction.threshold:
             continue
 
         acc = instruction.multiplier * acc + instruction.offset
@@ -121,13 +115,20 @@ def reverse_count(
 
     return sum(hi - lo + 1 for lo, hi in intervals)
 
-program = [
-    parse_instruction(line)
-    for line in Path("day11.txt").read_text().splitlines()
-]
 
-# Part 1
-print(execute(program, 2026))
+def part1(data: str) -> int:
+    program = [parse_instruction(line) for line in data.splitlines()]
 
-# Part 2
-print(reverse_count(program, 2026))
+    return execute(program, 2026)
+
+
+def part2(data: str) -> int:
+    program = [parse_instruction(line) for line in data.splitlines()]
+
+    return reverse_count(program, 2026)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

@@ -30,11 +30,7 @@ RINGS: list[Item] = [
     (80, 0, 3),
 ]
 
-ring_options = [
-    group
-    for count in range(3)
-    for group in combinations(RINGS, count)
-]
+ring_options = [group for count in range(3) for group in combinations(RINGS, count)]
 
 
 def wins(
@@ -54,35 +50,39 @@ def wins(
     return player_turns <= boss_turns
 
 
-boss = {
-    name: int(value)
-    for name, value in (
-        line.split(": ")
-        for line in Path("day21.txt").read_text().splitlines()
-    )
-}
+def solve(data: str) -> tuple[int, int]:
+    boss = {
+        name: int(value)
+        for name, value in (line.split(": ") for line in data.splitlines())
+    }
 
-winning_costs: list[int] = []
-losing_costs: list[int] = []
+    winning_costs: list[int] = []
 
-for weapon, armor, rings in product(WEAPONS, ARMOR, ring_options):
-    items = (weapon, armor, *rings)
+    losing_costs: list[int] = []
 
-    cost, damage, defense = map(sum, zip(*items, strict=True))
+    for weapon, armor, rings in product(WEAPONS, ARMOR, ring_options):
+        items = (weapon, armor, *rings)
 
-    if wins(
-        damage,
-        defense,
-        boss["Hit Points"],
-        boss["Damage"],
-        boss["Armor"],
-    ):
-        winning_costs.append(cost)
-    else:
-        losing_costs.append(cost)
+        cost, damage, defense = map(sum, zip(*items, strict=True))
 
-# Part 1
-print(min(winning_costs))
+        if wins(
+            damage,
+            defense,
+            boss["Hit Points"],
+            boss["Damage"],
+            boss["Armor"],
+        ):
+            winning_costs.append(cost)
+        else:
+            losing_costs.append(cost)
 
-# Part 2
-print(max(losing_costs))
+    answer1 = min(winning_costs)
+
+    return answer1, max(losing_costs)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

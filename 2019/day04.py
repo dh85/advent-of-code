@@ -24,12 +24,19 @@ def count_passwords(lower: int, upper: int) -> tuple[int, int]:
     return part1, part2
 
 
-lower, upper = map(
-    int,
-    Path("day04.txt").read_text().strip().split("-"),
-)
+def solve(data: str) -> tuple[int, int]:
+    lower, upper = map(
+        int,
+        data.strip().split("-"),
+    )
 
-part1, part2 = count_passwords(lower, upper)
+    part1, part2 = count_passwords(lower, upper)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

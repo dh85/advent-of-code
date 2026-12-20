@@ -1,10 +1,10 @@
 from pathlib import Path
 
 DIRECTIONS = {
-    "n":  (0, 1, -1),
+    "n": (0, 1, -1),
     "ne": (1, 0, -1),
     "se": (1, -1, 0),
-    "s":  (0, -1, 1),
+    "s": (0, -1, 1),
     "sw": (-1, 0, 1),
     "nw": (-1, 1, 0),
 }
@@ -25,9 +25,16 @@ def hex_distance(steps: list[str]) -> tuple[int, int]:
     return max(abs(x), abs(y), abs(z)), furthest
 
 
-steps = Path("day11.txt").read_text().strip().split(",")
+def solve(data: str) -> tuple[int, int]:
+    steps = data.strip().split(",")
 
-part1, part2 = hex_distance(steps)
+    part1, part2 = hex_distance(steps)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

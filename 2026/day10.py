@@ -28,6 +28,7 @@ def distances_from(
 
     return distances
 
+
 def minimum_assignment(costs: list[list[int]]) -> int:
     n, m = len(costs), len(costs[0])
 
@@ -85,11 +86,8 @@ def minimum_assignment(costs: list[list[int]]) -> int:
             match[j0] = match[j1]
             j0 = j1
 
-    return sum(
-        costs[match[j] - 1][j - 1]
-        for j in range(1, m + 1)
-        if match[j]
-    )
+    return sum(costs[match[j] - 1][j - 1] for j in range(1, m + 1) if match[j])
+
 
 def minimum_instructions(region: str) -> int:
     board = {
@@ -100,12 +98,8 @@ def minimum_instructions(region: str) -> int:
     }
 
     walkable = set(board)
-    robots = {
-        point for point, tile in board.items() if tile == "@"
-    }
-    shelters = {
-        point for point, tile in board.items() if tile == "S"
-    }
+    robots = {point for point, tile in board.items() if tile == "@"}
+    shelters = {point for point, tile in board.items() if tile == "S"}
 
     total = 0
 
@@ -122,21 +116,19 @@ def minimum_instructions(region: str) -> int:
         if len(targets) < len(others) + 1:
             raise ValueError("Not enough reachable shelters")
 
-        costs = [
-            [first_distances[target] for target in targets]
-        ]
+        costs = [[first_distances[target] for target in targets]]
 
         for robot in others:
             distances = distances_from(robot, walkable)
-            costs.append([
-                distances[target] for target in targets
-            ])
+            costs.append([distances[target] for target in targets])
 
         total += minimum_assignment(costs)
 
     return total
 
+
 type State = tuple[int, ...]
+
 type Pair = tuple[int, int]
 
 
@@ -151,25 +143,16 @@ def minimum_broadcast(region: str) -> int:
     points = sorted(board)
     ids = {point: i for i, point in enumerate(points)}
 
-    start = tuple(
-        i for i, point in enumerate(points)
-        if board[point] == "@"
-    )
+    start = tuple(i for i, point in enumerate(points) if board[point] == "@")
 
-    shelters = {
-        i for i, point in enumerate(points)
-        if board[point] == "S"
-    }
+    shelters = {i for i, point in enumerate(points) if board[point] == "S"}
 
     if not start:
         return 0
 
     # Precompute every possible movement.
     moves = [
-        tuple(
-            ids.get((y + dy, x + dx), i)
-            for dy, dx in DIRECTIONS
-        )
+        tuple(ids.get((y + dy, x + dx), i) for dy, dx in DIRECTIONS)
         for i, (y, x) in enumerate(points)
     ]
 
@@ -195,16 +178,10 @@ def minimum_broadcast(region: str) -> int:
 
     areas = [set(distances([p])) for p in start]
 
-    independent = all(
-        a.isdisjoint(b)
-        for a, b in combinations(areas, 2)
-    )
+    independent = all(a.isdisjoint(b) for a, b in combinations(areas, 2))
 
     # Reverse movement lookup for pairwise BFS.
-    reverse_moves: list[list[list[int]]] = [
-        [[] for _ in points]
-        for _ in DIRECTIONS
-    ]
+    reverse_moves: list[list[list[int]]] = [[[] for _ in points] for _ in DIRECTIONS]
 
     for position, destinations in enumerate(moves):
         for direction, destination in enumerate(destinations):
@@ -268,11 +245,7 @@ def minimum_broadcast(region: str) -> int:
         # Process frontmost robots first to handle collisions.
         occupied = set(state)
 
-        ordered = (
-            reversed(state)
-            if direction in (1, 3)
-            else iter(state)
-        )
+        ordered = reversed(state) if direction in (1, 3) else iter(state)
 
         for position in ordered:
             destination = moves[position][direction]
@@ -305,10 +278,7 @@ def minimum_broadcast(region: str) -> int:
             next_state = advance(state, direction)
             next_distance = distance + 1
 
-            if (
-                next_state in best
-                and best[next_state] <= next_distance
-            ):
+            if next_state in best and best[next_state] <= next_distance:
                 continue
 
             estimate = heuristic(next_state)
@@ -326,10 +296,19 @@ def minimum_broadcast(region: str) -> int:
     raise ValueError("No valid broadcast sequence")
 
 
-regions = Path("day10.txt").read_text().strip().split("\n\n")
+def part1(data: str) -> int:
+    regions = data.strip().split("\n\n")
 
-# Part 1
-print(prod(map(minimum_instructions, regions)))
+    return prod(map(minimum_instructions, regions))
 
-# Part 2
-print(prod(map(minimum_broadcast, regions)))
+
+def part2(data: str) -> int:
+    regions = data.strip().split("\n\n")
+
+    return prod(map(minimum_broadcast, regions))
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

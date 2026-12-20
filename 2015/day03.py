@@ -21,10 +21,19 @@ def count_houses(instructions: str, santas: int = 1) -> int:
     return len(visited)
 
 
-instructions = Path("day03.txt").read_text().strip()
+def part1(data: str) -> int:
+    instructions = data.strip()
 
-# Part 1
-print(count_houses(instructions))
+    return count_houses(instructions)
 
-# Part 2
-print(count_houses(instructions, santas=2))
+
+def part2(data: str) -> int:
+    instructions = data.strip()
+
+    return count_houses(instructions, santas=2)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

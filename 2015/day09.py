@@ -2,34 +2,40 @@ from itertools import pairwise, permutations
 from math import inf
 from pathlib import Path
 
-distances: dict[tuple[str, str], int] = {}
-locations: set[str] = set()
 
-for line in Path("day09.txt").read_text().splitlines():
-    a, _, b, _, distance = line.split()
+def solve(data: str) -> tuple[float, int]:
+    distances: dict[tuple[str, str], int] = {}
 
-    distances[a, b] = int(distance)
-    distances[b, a] = int(distance)
+    locations: set[str] = set()
 
-    locations.update((a, b))
+    for line in data.splitlines():
+        a, _, b, _, distance = line.split()
 
-shortest = inf
-longest = 0
+        distances[a, b] = int(distance)
+        distances[b, a] = int(distance)
 
-for route in permutations(locations):
-    if route[0] > route[-1]:
-        continue
+        locations.update((a, b))
 
-    distance = sum(
-        distances[a, b]
-        for a, b in pairwise(route)
-    )
+    shortest = inf
 
-    shortest = min(shortest, distance)
-    longest = max(longest, distance)
+    longest = 0
 
-# Part 1
-print(shortest)
+    for route in permutations(locations):
+        if route[0] > route[-1]:
+            continue
 
-# Part 2
-print(longest)
+        distance = sum(distances[a, b] for a, b in pairwise(route))
+
+        shortest = min(shortest, distance)
+        longest = max(longest, distance)
+
+    answer1 = shortest
+
+    return answer1, longest
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

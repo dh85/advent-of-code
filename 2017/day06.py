@@ -27,9 +27,16 @@ def redistribute(banks: list[int]) -> tuple[int, int]:
     return cycles, cycles - seen[tuple(banks)]
 
 
-banks = list(map(int, Path("day06.txt").read_text().split()))
+def solve(data: str) -> tuple[int, int]:
+    banks = list(map(int, data.split()))
 
-part1, part2 = redistribute(banks)
+    part1, part2 = redistribute(banks)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

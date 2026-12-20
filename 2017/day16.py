@@ -43,11 +43,23 @@ def repeat_dance(
     return programs
 
 
-moves = Path("day16.txt").read_text().strip().split(",")
-programs = ascii_lowercase[:16]
+def part1(data: str) -> str:
+    moves = data.strip().split(",")
 
-# Part 1
-print(dance(programs, moves))
+    programs = ascii_lowercase[:16]
 
-# Part 2
-print(repeat_dance(programs, moves, 1_000_000_000))
+    return dance(programs, moves)
+
+
+def part2(data: str) -> str:
+    moves = data.strip().split(",")
+
+    programs = ascii_lowercase[:16]
+
+    return repeat_dance(programs, moves, 1000000000)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

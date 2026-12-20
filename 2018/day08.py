@@ -20,18 +20,21 @@ def parse_node(numbers: Iterator[int]) -> tuple[int, int]:
     if child_count == 0:
         value = sum(metadata)
     else:
-        value = sum(
-            child_values[i - 1]
-            for i in metadata
-            if 1 <= i <= child_count
-        )
+        value = sum(child_values[i - 1] for i in metadata if 1 <= i <= child_count)
 
     return total, value
 
 
-numbers = map(int, Path("day08.txt").read_text().split())
+def solve(data: str) -> tuple[int, int]:
+    numbers = map(int, data.split())
 
-part1, part2 = parse_node(numbers)
+    part1, part2 = parse_node(numbers)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

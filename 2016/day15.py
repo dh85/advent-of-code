@@ -23,8 +23,7 @@ def earliest_time(discs: list[Disc]) -> int:
 
         if modulus > 1:
             offset = (
-                (target - time) // common
-                * pow(period // common, -1, modulus)
+                (target - time) // common * pow(period // common, -1, modulus)
             ) % modulus
 
             time += period * offset
@@ -35,19 +34,32 @@ def earliest_time(discs: list[Disc]) -> int:
     return time
 
 
-discs: list[Disc] = []
+def parse_discs(data: str) -> list[Disc]:
+    discs: list[Disc] = []
 
-for line in Path("day15.txt").read_text().splitlines():
-    number, positions, _, start = map(
-        int, re.findall(r"\d+", line)
-    )
+    for line in data.splitlines():
+        number, positions, _, start = map(int, re.findall(r"\d+", line))
 
-    discs.append((number, positions, start))
+        discs.append((number, positions, start))
 
-# Part 1
-print(earliest_time(discs))
+    return discs
 
-# Part 2
-new_disc = (max(disc[0] for disc in discs) + 1, 11, 0)
 
-print(earliest_time([*discs, new_disc]))
+def part1(data: str) -> int:
+    discs = parse_discs(data)
+
+    return earliest_time(discs)
+
+
+def part2(data: str) -> int:
+    discs = parse_discs(data)
+
+    new_disc = (max(disc[0] for disc in discs) + 1, 11, 0)
+
+    return earliest_time([*discs, new_disc])
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

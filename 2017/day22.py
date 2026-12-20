@@ -1,8 +1,11 @@
 from pathlib import Path
 
 CLEAN = 0
+
 WEAKENED = 1
+
 INFECTED = 2
+
 FLAGGED = 3
 
 TURNS = (-1j, 1, 1j, -1)
@@ -44,9 +47,7 @@ def simulate_evolved(
     infected: set[complex],
     bursts: int = 10_000_000,
 ) -> int:
-    nodes: dict[complex, int] = {
-        position: INFECTED for position in infected
-    }
+    nodes: dict[complex, int] = dict.fromkeys(infected, INFECTED)
 
     position = 0j
     direction = -1j
@@ -71,10 +72,19 @@ def simulate_evolved(
     return infections
 
 
-infected = parse_grid(Path("day22.txt").read_text())
+def part1(data: str) -> int:
+    infected = parse_grid(data)
 
-# Part 1
-print(simulate(infected))
+    return simulate(infected)
 
-# Part 2
-print(simulate_evolved(infected))
+
+def part2(data: str) -> int:
+    infected = parse_grid(data)
+
+    return simulate_evolved(infected)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

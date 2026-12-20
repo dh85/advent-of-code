@@ -6,9 +6,9 @@ FORBIDDEN = frozenset("iol")
 PAIRS = re.compile(r"(.)\1")
 
 STRAIGHTS = tuple(
-    ascii_lowercase[i:i + 3]
+    ascii_lowercase[i : i + 3]
     for i in range(24)
-    if not FORBIDDEN.intersection(ascii_lowercase[i:i + 3])
+    if not FORBIDDEN.intersection(ascii_lowercase[i : i + 3])
 )
 
 
@@ -27,7 +27,7 @@ def increment(password: str) -> str:
     for i, letter in enumerate(letters):
         if letter in FORBIDDEN:
             letters[i] = chr(ord(letter) + 1)
-            letters[i + 1:] = ["a"] * (len(letters) - i - 1)
+            letters[i + 1 :] = ["a"] * (len(letters) - i - 1)
             break
 
     return "".join(letters)
@@ -49,8 +49,13 @@ def next_password(password: str) -> str:
             return password
 
 
-password = Path("day11.txt").read_text().strip()
+def solve(data: str) -> tuple[str, str]:
+    password = data.strip()
+    first = next_password(password)
+    return first, next_password(first)
 
-for _ in range(2):
-    password = next_password(password)
-    print(password)
+
+if __name__ == "__main__":
+    answer1, answer2 = solve(Path(__file__).with_suffix(".txt").read_text())
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

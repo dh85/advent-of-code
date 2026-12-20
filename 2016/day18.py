@@ -1,18 +1,22 @@
 from pathlib import Path
 
-initial = Path("day18.txt").read_text().strip()
 
-width = len(initial)
-mask = (1 << width) - 1
+def solve(data: str) -> tuple[int, int]:
+    initial = data.strip()
+    width = len(initial)
+    mask = (1 << width) - 1
+    traps = int(initial.replace(".", "0").replace("^", "1"), 2)
+    safe = 0
+    answer1 = 0
+    for row in range(1, 400_001):
+        safe += width - traps.bit_count()
+        if row == 40:
+            answer1 = safe
+        traps = ((traps << 1) ^ (traps >> 1)) & mask
+    return answer1, safe
 
-traps = int(initial.replace(".", "0").replace("^", "1"), 2)
 
-safe = 0
-
-for row in range(1, 400_001):
-    safe += width - traps.bit_count()
-
-    if row in (40, 400_000):
-        print(safe)
-
-    traps = ((traps << 1) ^ (traps >> 1)) & mask
+if __name__ == "__main__":
+    answer1, answer2 = solve(Path(__file__).with_suffix(".txt").read_text())
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

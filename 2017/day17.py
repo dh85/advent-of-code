@@ -25,10 +25,19 @@ def value_after_zero(steps: int, insertions: int = 50_000_000) -> int:
     return result
 
 
-steps = int(Path("day17.txt").read_text())
+def part1(data: str) -> int:
+    steps = int(data)
 
-# Part 1
-print(spinlock(steps))
+    return spinlock(steps)
 
-# Part 2
-print(value_after_zero(steps))
+
+def part2(data: str) -> int:
+    steps = int(data)
+
+    return value_after_zero(steps)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

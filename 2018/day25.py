@@ -46,6 +46,12 @@ def count_constellations(points: set[Point]) -> int:
     return constellations
 
 
-points = parse_input(Path("day25.txt").read_text())
+def part1(data: str) -> int:
+    points = parse_input(data)
 
-print(count_constellations(points))
+    return count_constellations(points)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")

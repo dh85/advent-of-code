@@ -9,11 +9,7 @@ def follow_path(diagram: str) -> tuple[str, int]:
         if char != " "
     }
 
-    x, y = next(
-        (x, y)
-        for (x, y), char in grid.items()
-        if y == 0 and char == "|"
-    )
+    x, y = next((x, y) for (x, y), char in grid.items() if y == 0 and char == "|")
 
     dx, dy = 0, 1
     letters: list[str] = []
@@ -40,9 +36,16 @@ def follow_path(diagram: str) -> tuple[str, int]:
     return "".join(letters), steps
 
 
-diagram = Path("day19.txt").read_text()
+def solve(data: str) -> tuple[str, int]:
+    diagram = data
 
-part1, part2 = follow_path(diagram)
+    part1, part2 = follow_path(diagram)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

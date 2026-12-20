@@ -34,9 +34,7 @@ class Cart:
                 self.direction ^= 3
 
             case "+":
-                self.direction = (
-                    self.direction + self.next_turn - 1
-                ) % 4
+                self.direction = (self.direction + self.next_turn - 1) % 4
 
                 self.next_turn = (self.next_turn + 1) % 3
 
@@ -76,6 +74,7 @@ def first_crash(
 
             occupied.add(cart.position)
 
+
 def last_cart(
     tracks: dict[Position, str],
     carts: list[Cart],
@@ -107,12 +106,20 @@ def last_cart(
     return next(iter(occupied))
 
 
-data = Path("day13.txt").read_text()
+def part1(data: str) -> str:
+    x, y = first_crash(*parse_input(data))
 
-# Part 1
-x, y = first_crash(*parse_input(data))
-print(f"{x},{y}")
+    return f"{x},{y}"
 
-# Part 2
-x, y = last_cart(*parse_input(data))
-print(f"{x},{y}")
+
+def part2(data: str) -> str:
+
+    x, y = last_cart(*parse_input(data))
+
+    return f"{x},{y}"
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

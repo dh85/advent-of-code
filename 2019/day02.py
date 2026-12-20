@@ -15,7 +15,7 @@ def run_intcode(program: list[int]) -> list[int]:
         if opcode not in (1, 2):
             raise ValueError(f"Unknown opcode {opcode} at position {ip}")
 
-        a, b, c = memory[ip + 1:ip + 4]
+        a, b, c = memory[ip + 1 : ip + 4]
 
         match opcode:
             case 1:
@@ -44,13 +44,21 @@ def find_inputs(program: list[int], target: int) -> tuple[int, int]:
     raise ValueError(f"No inputs produce {target}")
 
 
-program = list(
-    map(int, Path("day02.txt").read_text().strip().split(","))
-)
+def part1(data: str) -> int:
+    program = list(map(int, data.strip().split(",")))
 
-# Part 1
-print(gravity_assist(program, 12, 2))
+    return gravity_assist(program, 12, 2)
 
-# Part 2
-noun, verb = find_inputs(program, 19690720)
-print(100 * noun + verb)
+
+def part2(data: str) -> int:
+    program = list(map(int, data.strip().split(",")))
+
+    noun, verb = find_inputs(program, 19690720)
+
+    return 100 * noun + verb
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

@@ -2,6 +2,7 @@ from itertools import count
 from pathlib import Path
 
 type Instruction = tuple[str, ...]
+
 type MachineState = tuple[
     int,
     tuple[int, ...],
@@ -89,9 +90,7 @@ def produces_clock(
                 emitted += 1
 
             case _:
-                raise ValueError(
-                    f"Invalid instruction: {code[pointer]}"
-                )
+                raise ValueError(f"Invalid instruction: {code[pointer]}")
 
         pointer += offset
 
@@ -99,13 +98,12 @@ def produces_clock(
     return False
 
 
-program = [
-    tuple(line.split())
-    for line in Path("day25.txt").read_text().splitlines()
-]
+def part1(data: str) -> int:
+    program = [tuple(line.split()) for line in data.splitlines()]
 
-# Part 1
-print(next(
-    a for a in count(1)
-    if produces_clock(program, a)
-))
+    return next(a for a in count(1) if produces_clock(program, a))
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")

@@ -1,29 +1,52 @@
 from collections.abc import Iterator
 from pathlib import Path
 
-Instruction = tuple[str, int, int, int]
+if __package__:
+    from .elfcode import Instruction
+else:
+    from elfcode import Instruction
+if __package__:
+    from .elfcode import parse_program as parse_bound_program
+else:
+    from elfcode import parse_program as parse_bound_program
 
 
 def parse_program(data: str) -> list[Instruction]:
-    _, *lines = data.splitlines()
-
-    program: list[Instruction] = []
-
-    for line in lines:
-        opcode, a, b, c = line.split()
-        program.append((opcode, int(a), int(b), int(c)))
-
-    return program
+    return parse_bound_program(data)[1]
 
 
 def halt_candidates(program: list[Instruction]) -> Iterator[int]:
     expected_opcodes = [
-        "seti", "bani", "eqri", "addr", "seti",
-        "seti", "bori", "seti", "bani", "addr",
-        "bani", "muli", "bani", "gtir", "addr",
-        "addi", "seti", "seti", "addi", "muli",
-        "gtrr", "addr", "addi", "seti", "addi",
-        "seti", "setr", "seti", "eqrr", "addr",
+        "seti",
+        "bani",
+        "eqri",
+        "addr",
+        "seti",
+        "seti",
+        "bori",
+        "seti",
+        "bani",
+        "addr",
+        "bani",
+        "muli",
+        "bani",
+        "gtir",
+        "addr",
+        "addi",
+        "seti",
+        "seti",
+        "addi",
+        "muli",
+        "gtrr",
+        "addr",
+        "addi",
+        "seti",
+        "addi",
+        "seti",
+        "setr",
+        "seti",
+        "eqrr",
+        "addr",
         "seti",
     ]
 
@@ -74,9 +97,16 @@ def solve(program: list[Instruction]) -> tuple[int, int]:
     raise RuntimeError("Candidate sequence terminated unexpectedly")
 
 
-program = parse_program(Path("day21.txt").read_text())
+def solve_input(data: str) -> tuple[int, int]:
+    program = parse_program(data)
 
-part1, part2 = solve(program)
+    part1, part2 = solve(program)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve_input(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

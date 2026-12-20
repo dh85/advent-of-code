@@ -34,22 +34,26 @@ def execute(
                     offset = int(jump)
 
             case _:
-                raise ValueError(
-                    f"Invalid instruction: {program[pointer]}"
-                )
+                raise ValueError(f"Invalid instruction: {program[pointer]}")
 
         pointer += offset
 
     return registers
 
 
-program = [
-    line.replace(",", "").split()
-    for line in Path("day23.txt").read_text().splitlines()
-]
+def part1(data: str) -> int:
+    program = [line.replace(",", "").split() for line in data.splitlines()]
 
-# Part 1 — Both registers start at 0
-print(execute(program)["b"])
+    return execute(program)["b"]
 
-# Part 2 — Register a starts at 1
-print(execute(program, a=1)["b"])
+
+def part2(data: str) -> int:
+    program = [line.replace(",", "").split() for line in data.splitlines()]
+
+    return execute(program, a=1)["b"]
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

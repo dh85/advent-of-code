@@ -17,7 +17,7 @@ def distance_key(particle: Particle) -> tuple[int, int, int]:
 
     quadratic = linear = constant = 0
 
-    for p, v, a in zip(position, velocity, acceleration):
+    for p, v, a in zip(position, velocity, acceleration, strict=False):
         dominant = a or v or p
         sign = -1 if dominant < 0 else 1
 
@@ -56,15 +56,14 @@ def integer_roots(a: int, b: int, c: int) -> set[int] | None:
     return {
         numerator // denominator
         for numerator in (-b + root, -b - root)
-        if numerator % denominator == 0
-        and numerator // denominator >= 0
+        if numerator % denominator == 0 and numerator // denominator >= 0
     }
 
 
 def collision_time(first: Particle, second: Particle) -> int | None:
     times: set[int] | None = None
 
-    for p1, v1, a1, p2, v2, a2 in zip(*first, *second):
+    for p1, v1, a1, p2, v2, a2 in zip(*first, *second, strict=False):
         dp = p1 - p2
         dv = v1 - v2
         da = a1 - a2
@@ -110,17 +109,24 @@ def remaining_particles(particles: list[Particle]) -> int:
     return len(alive)
 
 
-particles = [
-    parse_particle(line)
-    for line in Path("day20.txt").read_text().splitlines()
-]
+def part1(data: str) -> int:
+    particles = [parse_particle(line) for line in data.splitlines()]
 
-# Part 1
-closest = min(
-    range(len(particles)),
-    key=lambda i: distance_key(particles[i]),
-)
-print(closest)
+    closest = min(
+        range(len(particles)),
+        key=lambda i: distance_key(particles[i]),
+    )
 
-# Part 2
-print(remaining_particles(particles))
+    return closest
+
+
+def part2(data: str) -> int:
+    particles = [parse_particle(line) for line in data.splitlines()]
+
+    return remaining_particles(particles)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

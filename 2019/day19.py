@@ -1,6 +1,9 @@
 from pathlib import Path
 
-from intcode import run_intcode
+if __package__:
+    from .intcode import parse_program, run_intcode
+else:
+    from intcode import parse_program, run_intcode
 
 
 def beam_at(program: list[int], x: int, y: int) -> bool:
@@ -10,12 +13,10 @@ def beam_at(program: list[int], x: int, y: int) -> bool:
 
 def scan_area(program: list[int], size: int = 50) -> list[str]:
     return [
-        "".join(
-            "#" if beam_at(program, x, y) else "."
-            for x in range(size)
-        )
+        "".join("#" if beam_at(program, x, y) else "." for x in range(size))
         for y in range(size)
     ]
+
 
 def find_square(
     program: list[int],
@@ -39,15 +40,26 @@ def find_square(
         y += 1
 
 
-program = [
-    int(value)
-    for value in Path("day19.txt").read_text().strip().split(",")
-]
+def part1(data: str) -> int:
+    program = parse_program(data)
 
-area = scan_area(program)
-print(f"Part 1: {sum(row.count('#') for row in area)}")
+    area = scan_area(program)
 
-x, y = find_square(program)
+    return sum(row.count("#") for row in area)
 
-print(f"Square position: {x},{y}")
-print(f"Part 2: {x * 10_000 + y}")
+
+def part2(data: str, *, verbose: bool = False) -> int:
+    program = parse_program(data)
+
+    x, y = find_square(program)
+
+    if verbose:
+        print(f"Square position: {x},{y}")
+
+    return x * 10_000 + y
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data, verbose=True)}")

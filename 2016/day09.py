@@ -16,7 +16,7 @@ def decompressed_length(
                 continue
 
             end = data.index(")", i, stop)
-            amount, repeats = map(int, data[i + 1:end].split("x"))
+            amount, repeats = map(int, data[i + 1 : end].split("x"))
 
             section_start = end + 1
             section_end = section_start + amount
@@ -33,10 +33,19 @@ def decompressed_length(
     return measure(0, len(data))
 
 
-data = "".join(Path("day09.txt").read_text().split())
+def part1(data: str) -> int:
+    data = "".join(data.split())
 
-# Part 1
-print(decompressed_length(data))
+    return decompressed_length(data)
 
-# Part 2
-print(decompressed_length(data, recursive=True))
+
+def part2(data: str) -> int:
+    data = "".join(data.split())
+
+    return decompressed_length(data, recursive=True)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

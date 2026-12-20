@@ -1,20 +1,26 @@
 from collections import deque
 from pathlib import Path
 
-from intcode import Intcode
+if __package__:
+    from .intcode import Intcode, parse_program
+else:
+    from intcode import Intcode, parse_program
 
 type Position = tuple[int, int]
+
 type Area = dict[Position, int]
 
 WALL = 0
+
 OPEN = 1
+
 OXYGEN = 2
 
 DIRECTIONS: dict[int, Position] = {
     1: (0, -1),  # North
-    2: (0, 1),   # South
+    2: (0, 1),  # South
     3: (-1, 0),  # West
-    4: (1, 0),   # East
+    4: (1, 0),  # East
 }
 
 REVERSE = {
@@ -102,17 +108,22 @@ def shortest_distances(
     return distances
 
 
-program = [
-    int(value)
-    for value in Path("day15.txt").read_text().strip().split(",")
-]
+def solve(data: str) -> tuple[int, int]:
+    program = parse_program(data)
 
-area, oxygen = explore(program)
+    area, oxygen = explore(program)
 
-# Part 1
-distances = shortest_distances(area, (0, 0))
-print(distances[oxygen])
+    distances = shortest_distances(area, (0, 0))
 
-# Part 2
-oxygen_distances = shortest_distances(area, oxygen)
-print(max(oxygen_distances.values()))
+    answer1 = distances[oxygen]
+
+    oxygen_distances = shortest_distances(area, oxygen)
+
+    return answer1, max(oxygen_distances.values())
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

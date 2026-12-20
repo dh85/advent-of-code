@@ -49,8 +49,7 @@ def adjacent_enemies(
     return [
         enemy
         for pos in neighbours(unit.position)
-        if (enemy := occupied.get(pos)) is not None
-        and enemy.kind != unit.kind
+        if (enemy := occupied.get(pos)) is not None and enemy.kind != unit.kind
     ]
 
 
@@ -119,11 +118,7 @@ def combat(
             if unit.hp <= 0:
                 continue
 
-            enemies = [
-                enemy
-                for enemy in occupied.values()
-                if enemy.kind != unit.kind
-            ]
+            enemies = [enemy for enemy in occupied.values() if enemy.kind != unit.kind]
 
             if not enemies:
                 if no_elf_losses and unit.kind != "E":
@@ -171,9 +166,7 @@ def combat(
 
             raise RuntimeError("Stalemate")
 
-    if no_elf_losses and not any(
-        unit.kind == "E" for unit in occupied.values()
-    ):
+    if no_elf_losses and not any(unit.kind == "E" for unit in occupied.values()):
         return None
 
     return rounds * sum(u.hp for u in occupied.values())
@@ -193,11 +186,21 @@ def minimum_elf_attack(diagram: str) -> tuple[int, int]:
     raise ValueError("No lossless Elf victory found")
 
 
-diagram = Path("day15.txt").read_text().strip()
+def part1(data: str) -> int | None:
+    diagram = data.strip()
 
-# Part 1
-print(combat(diagram))
+    return combat(diagram)
 
-# Part 2
-power, outcome = minimum_elf_attack(diagram)
-print(outcome)
+
+def part2(data: str) -> int:
+    diagram = data.strip()
+
+    _power, outcome = minimum_elf_attack(diagram)
+
+    return outcome
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

@@ -35,10 +35,7 @@ def repair(grid: list[list[str]]) -> list[list[str]]:
     height, width = len(grid), len(grid[0])
 
     queue = deque(
-        (y, x)
-        for y in range(height)
-        for x in range(width)
-        if grid[y][x] == "."
+        (y, x) for y in range(height) for x in range(width) if grid[y][x] == "."
     )
 
     while queue:
@@ -86,11 +83,7 @@ def repair(grid: list[list[str]]) -> list[list[str]]:
         for dy, dx, _, _ in DIRECTIONS:
             ny, nx = y + dy, x + dx
 
-            if (
-                0 <= ny < height
-                and 0 <= nx < width
-                and grid[ny][nx] == "."
-            ):
+            if 0 <= ny < height and 0 <= nx < width and grid[ny][nx] == ".":
                 queue.append((ny, nx))
 
     return grid
@@ -103,12 +96,14 @@ def print_time(grid: list[list[str]]) -> int:
         for x, tile in enumerate(row)
     )
 
+
 def find_root(parent: list[int], u: int) -> int:
     while parent[u] != u:
         parent[u] = parent[parent[u]]
         u = parent[u]
 
     return u
+
 
 def complete(grid: list[list[str]]) -> list[list[str]]:
     cells = [
@@ -122,9 +117,7 @@ def complete(grid: list[list[str]]) -> list[list[str]]:
     total = len(cells)
 
     edges: list[tuple[int, int]] = []
-    adjacent: list[list[tuple[int, int]]] = [
-        [] for _ in cells
-    ]
+    adjacent: list[list[tuple[int, int]]] = [[] for _ in cells]
 
     # Construct all possible connections.
     for u, (y, x) in enumerate(cells):
@@ -172,14 +165,9 @@ def complete(grid: list[list[str]]) -> list[list[str]]:
             while queue:
                 u = queue.popleft()
 
-                connected = sum(
-                    state[e] == 1 for e, _ in adjacent[u]
-                )
+                connected = sum(state[e] == 1 for e, _ in adjacent[u])
 
-                unknown = [
-                    e for e, _ in adjacent[u]
-                    if state[e] == 0
-                ]
+                unknown = [e for e, _ in adjacent[u] if state[e] == 0]
 
                 needed = 2 - connected
 
@@ -244,28 +232,18 @@ def complete(grid: list[list[str]]) -> list[list[str]]:
         options: list[int] = []
 
         for incident in adjacent:
-            unknown = [
-                e for e, _ in incident
-                if state[e] == 0
-            ]
+            unknown = [e for e, _ in incident if state[e] == 0]
 
-            if unknown and (
-                not options or len(unknown) < len(options)
-            ):
+            if unknown and (not options or len(unknown) < len(options)):
                 options = unknown
 
         if not options:
             # Convert the completed connections back into traces.
-            shapes = {
-                CONNECTIONS[tile]: tile
-                for tile in PRINT_TIMES
-            }
+            shapes = {CONNECTIONS[tile]: tile for tile in PRINT_TIMES}
 
             for u, (y, x) in enumerate(cells):
                 mask = sum(
-                    direction
-                    for edge, direction in adjacent[u]
-                    if state[edge] == 1
+                    direction for edge, direction in adjacent[u] if state[edge] == 1
                 )
 
                 grid[y][x] = shapes[mask]
@@ -283,15 +261,20 @@ def complete(grid: list[list[str]]) -> list[list[str]]:
     raise ValueError("No single connected circuit found")
 
 
-grid = [
-    list(line)
-    for line in Path("day09.txt").read_text().splitlines()
-]
+def solve(data: str) -> tuple[int, int]:
+    grid = [list(line) for line in data.splitlines()]
 
-# Part 1
-repaired = repair(grid)
-print(print_time(repaired))
+    repaired = repair(grid)
 
-# Part 2
-completed = complete(repaired)
-print(print_time(completed))
+    answer1 = print_time(repaired)
+
+    completed = complete(repaired)
+
+    return answer1, print_time(completed)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

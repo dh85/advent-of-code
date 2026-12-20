@@ -7,17 +7,23 @@ def is_triangle(sides: list[int] | tuple[int, ...]) -> bool:
     return a + b > c
 
 
-rows = [
-    list(map(int, line.split()))
-    for line in Path("day03.txt").read_text().splitlines()
-]
+def part1(data: str) -> int:
+    rows = [list(map(int, line.split())) for line in data.splitlines()]
 
-# Part 1 — Read horizontally
-print(sum(map(is_triangle, rows)))
+    return sum(map(is_triangle, rows))
 
-# Part 2 — Read vertically
-print(sum(
-    is_triangle(column)
-    for group in batched(rows, 3, strict=True)
-    for column in zip(*group, strict=True)
-))
+
+def part2(data: str) -> int:
+    rows = [list(map(int, line.split())) for line in data.splitlines()]
+
+    return sum(
+        is_triangle(column)
+        for group in batched(rows, 3, strict=True)
+        for column in zip(*group, strict=True)
+    )
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

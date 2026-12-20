@@ -1,0 +1,9 @@
+[
+  {
+    "label": "Run pytest test",
+    "command": "uv",
+    "args": ["run", "--locked", "python", "-m", "pytest", "$ZED_CUSTOM_PYTHON_TEST_TARGET"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "tags": ["python-pytest-class", "python-pytest-method"]
+  }
+]

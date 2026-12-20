@@ -1,6 +1,7 @@
 from pathlib import Path
 
 SIZE = 5
+
 TILES = SIZE * SIZE
 
 DIRECTIONS = [
@@ -64,10 +65,13 @@ def first_repeated_layout(layout: int) -> int:
 
     return layout
 
+
 type RecursiveMasks = tuple[int, int, int]
+
 type Levels = dict[int, int]
 
 CENTRE = SIZE // 2
+
 CENTRE_INDEX = CENTRE * SIZE + CENTRE
 
 
@@ -118,6 +122,7 @@ def build_recursive_masks() -> list[RecursiveMasks]:
 
 RECURSIVE_MASKS = build_recursive_masks()
 
+
 def evolve_recursive(levels: Levels) -> Levels:
     result: Levels = {}
 
@@ -153,6 +158,7 @@ def evolve_recursive(levels: Levels) -> Levels:
 
     return result
 
+
 def count_recursive_bugs(
     layout: int,
     minutes: int = 200,
@@ -163,13 +169,22 @@ def count_recursive_bugs(
     for _ in range(minutes):
         levels = evolve_recursive(levels)
 
-    return sum(
-        layout.bit_count()
-        for layout in levels.values()
-    )
+    return sum(layout.bit_count() for layout in levels.values())
 
 
-layout = parse_layout(Path("day24.txt").read_text())
+def part1(data: str) -> int:
+    layout = parse_layout(data)
 
-print(f"Part 1: {first_repeated_layout(layout)}")
-print(f"Part 2: {count_recursive_bugs(layout)}")
+    return first_repeated_layout(layout)
+
+
+def part2(data: str) -> int:
+    layout = parse_layout(data)
+
+    return count_recursive_bugs(layout)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

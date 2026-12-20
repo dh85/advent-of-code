@@ -3,8 +3,11 @@ from fractions import Fraction
 from pathlib import Path
 
 type Point = tuple[Fraction, Fraction]
+
 type Row = dict[str, Fraction]
+
 type Equation = tuple[Row, Point]
+
 type Basis = dict[str, Equation]
 
 
@@ -40,10 +43,12 @@ def parse_equations(lines: list[str]) -> list[Equation]:
         for variable, coefficient in terms:
             coefficients[variable] += coefficient
 
-        equations.append((
-            {v: c for v, c in coefficients.items() if c},
-            rhs,
-        ))
+        equations.append(
+            (
+                {v: c for v, c in coefficients.items() if c},
+                rhs,
+            )
+        )
 
     return equations
 
@@ -99,10 +104,7 @@ def reduce_equation(
         factor = row[pivot]
 
         for variable, coefficient in existing.items():
-            value = (
-                row.get(variable, Fraction(0))
-                - factor * coefficient
-            )
+            value = row.get(variable, Fraction(0)) - factor * coefficient
 
             if value:
                 row[variable] = value
@@ -149,14 +151,23 @@ def locate(equations: list[Equation], target: str) -> Point:
     return -rhs[0], -rhs[1]
 
 
-equations = parse_equations(
-    Path("day07.txt").read_text().splitlines()
-)
+def part1(data: str) -> str:
+    equations = parse_equations(data.splitlines())
 
-# Part 1
-x, y = locate(equations, "SHOVEL")
-print(f"{x},{y}")
+    x, y = locate(equations, "SHOVEL")
 
-# Part 2
-x, y = locate(equations, "X")
-print(f"{x},{y}")
+    return f"{x},{y}"
+
+
+def part2(data: str) -> str:
+    equations = parse_equations(data.splitlines())
+
+    x, y = locate(equations, "X")
+
+    return f"{x},{y}"
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

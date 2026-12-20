@@ -2,6 +2,7 @@ import re
 from pathlib import Path
 
 Point = tuple[int, int, int, int]
+
 Position = tuple[int, int]
 
 
@@ -16,10 +17,7 @@ def parse_points(data: str) -> list[Point]:
 
 
 def positions_at(points: list[Point], time: int) -> list[Position]:
-    return [
-        (x + vx * time, y + vy * time)
-        for x, y, vx, vy in points
-    ]
+    return [(x + vx * time, y + vy * time) for x, y, vx, vy in points]
 
 
 def spread(points: list[Point], time: int) -> int:
@@ -59,20 +57,23 @@ def render(positions: list[Position]) -> str:
     max_y = max(y for _, y in positions)
 
     return "\n".join(
-        "".join(
-            "#" if (x, y) in occupied else "."
-            for x in range(min_x, max_x + 1)
-        )
+        "".join("#" if (x, y) in occupied else "." for x in range(min_x, max_x + 1))
         for y in range(min_y, max_y + 1)
     )
 
 
-points = parse_points(Path("day10.txt").read_text())
+def solve(data: str) -> tuple[str, int]:
+    points = parse_points(data)
 
-time = find_alignment(points)
+    time = find_alignment(points)
 
-# Part 1
-print(render(positions_at(points, time)))
+    answer1 = render(positions_at(points, time))
 
-# Part 2
-print(time)
+    return answer1, time
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

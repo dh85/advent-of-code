@@ -14,26 +14,12 @@ def replacements(
         start = 0
 
         while (index := molecule.find(source, start)) != -1:
-            results.add(
-                molecule[:index]
-                + target
-                + molecule[index + len(source):]
-            )
+            results.add(molecule[:index] + target + molecule[index + len(source) :])
 
             start = index + 1
 
     return results
 
-
-rules_text, molecule = (
-    Path("day19.txt").read_text().strip().split("\n\n")
-)
-
-rules: list[Rule] = []
-
-for line in rules_text.splitlines():
-    source, target = line.split(" => ")
-    rules.append((source, target))
 
 TOKEN = re.compile(r"[A-Z][a-z]?|e")
 
@@ -41,12 +27,7 @@ TOKEN = re.compile(r"[A-Z][a-z]?|e")
 def weight(molecule: str) -> int:
     tokens = TOKEN.findall(molecule)
 
-    return (
-        len(tokens)
-        - tokens.count("Rn")
-        - tokens.count("Ar")
-        - 2 * tokens.count("Y")
-    )
+    return len(tokens) - tokens.count("Rn") - tokens.count("Ar") - 2 * tokens.count("Y")
 
 
 def minimum_steps(molecule: str, rules: list[Rule]) -> int:
@@ -79,16 +60,10 @@ def minimum_steps(molecule: str, rules: list[Rule]) -> int:
     ):
         raise ValueError("Rules can match inside element tokens")
 
-    initial_weights = {
-        weight(target)
-        for source, target in rules
-        if source == "e"
-    }
+    initial_weights = {weight(target) for source, target in rules if source == "e"}
 
     increments = {
-        weight(target) - weight(source)
-        for source, target in rules
-        if source != "e"
+        weight(target) - weight(source) for source, target in rules if source != "e"
     }
 
     if len(initial_weights) != 1 or len(increments) != 1:
@@ -110,8 +85,32 @@ def minimum_steps(molecule: str, rules: list[Rule]) -> int:
 
     return steps + 1
 
-# Part 1
-print(len(replacements(molecule, rules)))
 
-# Part 2
-print(minimum_steps(molecule, rules))
+def parse_input(data: str) -> tuple[str, list[Rule]]:
+    rules_text, molecule = data.strip().split("\n\n")
+
+    rules: list[Rule] = []
+
+    for line in rules_text.splitlines():
+        source, target = line.split(" => ")
+        rules.append((source, target))
+
+    return molecule, rules
+
+
+def part1(data: str) -> int:
+    molecule, rules = parse_input(data)
+
+    return len(replacements(molecule, rules))
+
+
+def part2(data: str) -> int:
+    molecule, rules = parse_input(data)
+
+    return minimum_steps(molecule, rules)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

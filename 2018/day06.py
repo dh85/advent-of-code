@@ -68,19 +68,31 @@ def safe_region(points: list[Point], limit: int = 10_000) -> int:
     )
 
     return sum(
-        bisect_left(y_distances, limit - x_distance)
-        for x_distance in x_distances
+        bisect_left(y_distances, limit - x_distance) for x_distance in x_distances
     )
 
 
-points: list[Point] = []
+def part1(data: str) -> int:
+    points: list[Point] = []
 
-for line in Path("day06.txt").read_text().splitlines():
-    x, y = map(int, line.split(","))
-    points.append((x, y))
+    for line in data.splitlines():
+        x, y = map(int, line.split(","))
+        points.append((x, y))
 
-# Part 1
-print(largest_finite_area(points))
+    return largest_finite_area(points)
 
-# Part 2
-print(safe_region(points))
+
+def part2(data: str) -> int:
+    points: list[Point] = []
+
+    for line in data.splitlines():
+        x, y = map(int, line.split(","))
+        points.append((x, y))
+
+    return safe_region(points)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

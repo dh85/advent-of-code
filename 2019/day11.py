@@ -1,10 +1,14 @@
 from pathlib import Path
 
-from intcode import Intcode
+if __package__:
+    from .intcode import Intcode, parse_program
+else:
+    from intcode import Intcode, parse_program
 
 type Position = tuple[int, int]
 
 BLACK = 0
+
 WHITE = 1
 
 # Up, right, down, left (clockwise).
@@ -54,12 +58,9 @@ def paint_hull(
 
     return panels, painted
 
+
 def render_hull(panels: dict[Position, int]) -> str:
-    white_panels = {
-        position
-        for position, color in panels.items()
-        if color == WHITE
-    }
+    white_panels = {position for position, color in panels.items() if color == WHITE}
 
     if not white_panels:
         return ""
@@ -70,22 +71,28 @@ def render_hull(panels: dict[Position, int]) -> str:
     max_y = max(y for _, y in white_panels)
 
     return "\n".join(
-        "".join(
-            "█" if (x, y) in white_panels else " "
-            for x in range(min_x, max_x + 1)
-        )
+        "".join("█" if (x, y) in white_panels else " " for x in range(min_x, max_x + 1))
         for y in range(min_y, max_y + 1)
     )
 
 
-program = list(
-    map(int, Path("day11.txt").read_text().strip().split(","))
-)
+def part1(data: str) -> int:
+    program = parse_program(data)
 
-# Part 1: Start on a black panel.
-_, painted = paint_hull(program, BLACK)
-print(len(painted))
+    _, painted = paint_hull(program, BLACK)
 
-# Part 2: Start on a white panel.
-panels, _ = paint_hull(program, WHITE)
-print(render_hull(panels))
+    return len(painted)
+
+
+def part2(data: str) -> str:
+    program = parse_program(data)
+
+    panels, _ = paint_hull(program, WHITE)
+
+    return render_hull(panels)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

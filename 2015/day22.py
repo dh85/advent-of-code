@@ -31,6 +31,7 @@ def apply_effects(state: State) -> State:
         recharge=max(0, state.recharge - 1),
     )
 
+
 def least_mana(
     boss_hp: int,
     boss_damage: int,
@@ -121,29 +122,32 @@ def least_mana(
             next_spent = spent + cost
 
             # Only retain strictly cheaper paths to a state.
-            if (
-                next_state not in best
-                or next_spent < best[next_state]
-            ):
+            if next_state not in best or next_spent < best[next_state]:
                 best[next_state] = next_spent
                 heappush(queue, (next_spent, next_state))
 
     raise ValueError("No winning spell sequence found")
 
-boss = {
-    name: int(value)
-    for name, value in (
-        line.split(": ")
-        for line in Path("day22.txt").read_text().splitlines()
-    )
-}
 
-# Part 1 — Normal mode
-print(least_mana(boss["Hit Points"], boss["Damage"]))
+def part1(data: str) -> int:
+    boss = {
+        name: int(value)
+        for name, value in (line.split(": ") for line in data.splitlines())
+    }
 
-# Part 2 — Hard mode
-print(least_mana(
-    boss["Hit Points"],
-    boss["Damage"],
-    hard_mode=True,
-))
+    return least_mana(boss["Hit Points"], boss["Damage"])
+
+
+def part2(data: str) -> int:
+    boss = {
+        name: int(value)
+        for name, value in (line.split(": ") for line in data.splitlines())
+    }
+
+    return least_mana(boss["Hit Points"], boss["Damage"], hard_mode=True)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

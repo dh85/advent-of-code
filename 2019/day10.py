@@ -29,21 +29,16 @@ def visible_count(
     station: Position,
     asteroids: list[Position],
 ) -> int:
-    return len({
-        direction(station, asteroid)
-        for asteroid in asteroids
-        if asteroid != station
-    })
+    return len(
+        {direction(station, asteroid) for asteroid in asteroids if asteroid != station}
+    )
 
 
 def best_station(
     asteroids: list[Position],
 ) -> tuple[Position, int]:
     return max(
-        (
-            (station, visible_count(station, asteroids))
-            for station in asteroids
-        ),
+        ((station, visible_count(station, asteroids)) for station in asteroids),
         key=lambda candidate: candidate[1],
     )
 
@@ -69,10 +64,12 @@ def vaporization_order(
 
     # Order directions clockwise, then asteroids by distance.
     rays: deque[deque[Position]] = deque(
-        deque(sorted(
-            groups[vector],
-            key=lambda asteroid: distance_squared(station, asteroid),
-        ))
+        deque(
+            sorted(
+                groups[vector],
+                key=lambda asteroid: distance_squared(station, asteroid),
+            )
+        )
         for vector in sorted(groups, key=clockwise_angle)
     )
 
@@ -86,17 +83,26 @@ def vaporization_order(
             rays.append(ray)
 
 
-asteroids = parse_asteroids(Path("day10.txt").read_text())
-station, count = best_station(asteroids)
+def part1(data: str) -> int:
+    return best_station(parse_asteroids(data))[1]
 
-# Part 1
-print(count)
 
-# Part 2
-x, y = next(islice(
-    vaporization_order(station, asteroids),
-    199,
-    200,
-))
+def part2(data: str) -> int:
+    asteroids = parse_asteroids(data)
+    station, _ = best_station(asteroids)
 
-print(100 * x + y)
+    x, y = next(
+        islice(
+            vaporization_order(station, asteroids),
+            199,
+            200,
+        )
+    )
+
+    return 100 * x + y
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

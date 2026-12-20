@@ -40,12 +40,7 @@ def best_square(
         for x in range(1, grid_size - size + 2):
             right = x + size - 1
 
-            power = (
-                bottom[right]
-                - top[right]
-                - bottom[x - 1]
-                + top[x - 1]
-            )
+            power = bottom[right] - top[right] - bottom[x - 1] + top[x - 1]
 
             if power > best_power:
                 best_power = power
@@ -72,14 +67,27 @@ def best_any_square(
     return best_x, best_y, best_size, best_power
 
 
-serial = int(Path("day11.txt").read_text())
+def part1(data: str) -> str:
+    serial = int(data)
 
-grid = build_grid(serial)
+    grid = build_grid(serial)
 
-# Part 1
-x, y, _ = best_square(grid, 3)
-print(f"{x},{y}")
+    x, y, _ = best_square(grid, 3)
 
-# Part 2
-x, y, size, _ = best_any_square(grid)
-print(f"{x},{y},{size}")
+    return f"{x},{y}"
+
+
+def part2(data: str) -> str:
+    serial = int(data)
+
+    grid = build_grid(serial)
+
+    x, y, size, _ = best_any_square(grid)
+
+    return f"{x},{y},{size}"
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

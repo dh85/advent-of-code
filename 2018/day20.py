@@ -2,6 +2,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 type Position = tuple[int, int]
+
 type Graph = dict[Position, set[Position]]
 
 DIRECTIONS = {
@@ -70,13 +71,20 @@ def shortest_distances(graph: Graph) -> dict[Position, int]:
     return distances
 
 
-route = Path("day20.txt").read_text()
+def solve(data: str) -> tuple[int, int]:
+    route = data
 
-graph = build_map(route)
-distances = shortest_distances(graph)
+    graph = build_map(route)
 
-# Part 1
-print(max(distances.values()))
+    distances = shortest_distances(graph)
 
-# Part 2
-print(sum(distance >= 1000 for distance in distances.values()))
+    answer1 = max(distances.values())
+
+    return answer1, sum(distance >= 1000 for distance in distances.values())
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

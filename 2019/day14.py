@@ -3,7 +3,9 @@ from graphlib import TopologicalSorter
 from pathlib import Path
 
 type Ingredient = tuple[str, int]
+
 type Reaction = tuple[int, list[Ingredient]]
+
 type Reactions = dict[str, Reaction]
 
 
@@ -21,10 +23,7 @@ def parse_reactions(data: str) -> Reactions:
 
         name, quantity = parse_chemical(right)
 
-        ingredients = [
-            parse_chemical(item)
-            for item in left.split(", ")
-        ]
+        ingredients = [parse_chemical(item) for item in left.split(", ")]
 
         reactions[name] = (quantity, ingredients)
 
@@ -48,14 +47,13 @@ def ore_required(reactions: Reactions, fuel: int = 1) -> int:
 
         output_quantity, ingredients = reactions[name]
 
-        batches = (
-            required[name] + output_quantity - 1
-        ) // output_quantity
+        batches = (required[name] + output_quantity - 1) // output_quantity
 
         for ingredient, amount in ingredients:
             required[ingredient] += batches * amount
 
     return required["ORE"]
+
 
 def max_fuel(
     reactions: Reactions,
@@ -80,7 +78,19 @@ def max_fuel(
     return low
 
 
-reactions = parse_reactions(Path("day14.txt").read_text())
+def part1(data: str) -> int:
+    reactions = parse_reactions(data)
 
-print(ore_required(reactions))
-print(max_fuel(reactions))
+    return ore_required(reactions)
+
+
+def part2(data: str) -> int:
+    reactions = parse_reactions(data)
+
+    return max_fuel(reactions)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

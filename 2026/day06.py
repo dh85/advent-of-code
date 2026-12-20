@@ -3,6 +3,7 @@ from math import isqrt
 from pathlib import Path
 
 type Point = tuple[int, int]
+
 type Graph = dict[int, set[int]]
 
 
@@ -42,20 +43,14 @@ def grid_coordinates(graph: Graph) -> dict[int, Point]:
         raise ValueError("Expected a square grid")
 
     span = size - 1
-    corners = [
-        node for node, neighbours in graph.items()
-        if len(neighbours) == 2
-    ]
+    corners = [node for node, neighbours in graph.items() if len(neighbours) == 2]
 
     if len(corners) != 4:
         raise ValueError(f"Expected 4 corners, found {len(corners)}")
 
     distances_a = distances_from(graph, corners[0])
 
-    corner_b = next(
-        corner for corner in corners
-        if distances_a[corner] == span
-    )
+    corner_b = next(corner for corner in corners if distances_a[corner] == span)
 
     distances_b = distances_from(graph, corner_b)
 
@@ -79,8 +74,7 @@ def find_centre(coordinates: dict[int, Point]) -> int:
     middle = size // 2
 
     return next(
-        node for node, point in coordinates.items()
-        if point == (middle, middle)
+        node for node, point in coordinates.items() if point == (middle, middle)
     )
 
 
@@ -134,18 +128,31 @@ def locate_light(
     return q1[0] + x, q1[1] + y
 
 
-graph = parse_graph(Path("day06.txt").read_text().splitlines())
-coordinates = grid_coordinates(graph)
+def part1(data: str) -> int:
+    graph = parse_graph(data.splitlines())
 
-# Part 1
-print(find_centre(coordinates))
+    coordinates = grid_coordinates(graph)
 
-# Part 2
-anchors = {
-    1: (47, 30),
-    2: (29, 59),
-    3: (56, 35),
-}
+    return find_centre(coordinates)
 
-x, y = locate_light(coordinates, anchors, 2026)
-print(f"{x},{y}")
+
+def part2(data: str) -> str:
+    graph = parse_graph(data.splitlines())
+
+    coordinates = grid_coordinates(graph)
+
+    anchors = {
+        1: (47, 30),
+        2: (29, 59),
+        3: (56, 35),
+    }
+
+    x, y = locate_light(coordinates, anchors, 2026)
+
+    return f"{x},{y}"
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

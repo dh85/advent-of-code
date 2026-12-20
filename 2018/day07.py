@@ -30,8 +30,7 @@ def schedule(
             dependents[requirement].add(step)
 
     remaining = {
-        step: len(requirements)
-        for step, requirements in prerequisites.items()
+        step: len(requirements) for step, requirements in prerequisites.items()
     }
 
     ready = [step for step, count in remaining.items() if count == 0]
@@ -69,12 +68,23 @@ def schedule(
     return "".join(order), elapsed
 
 
-prerequisites = parse_dependencies(Path("day07.txt").read_text())
+def part1(data: str) -> str:
+    prerequisites = parse_dependencies(data)
 
-# Part 1
-order, _ = schedule(prerequisites)
-print(order)
+    order, _ = schedule(prerequisites)
 
-# Part 2
-_, elapsed = schedule(prerequisites, workers=5, base_time=60)
-print(elapsed)
+    return order
+
+
+def part2(data: str) -> int:
+    prerequisites = parse_dependencies(data)
+
+    _, elapsed = schedule(prerequisites, workers=5, base_time=60)
+
+    return elapsed
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

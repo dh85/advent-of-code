@@ -2,6 +2,7 @@ from itertools import pairwise
 from pathlib import Path
 
 VOWELS = frozenset("aeiou")
+
 FORBIDDEN = ("ab", "cd", "pq", "xy")
 
 
@@ -17,7 +18,7 @@ def has_repeated_pair(text: str) -> bool:
     first_seen: dict[str, int] = {}
 
     for i in range(len(text) - 1):
-        pair = text[i:i + 2]
+        pair = text[i : i + 2]
 
         if i - first_seen.setdefault(pair, i) >= 2:
             return True
@@ -26,16 +27,24 @@ def has_repeated_pair(text: str) -> bool:
 
 
 def is_nice_v2(text: str) -> bool:
-    return (
-        any(text[i] == text[i + 2] for i in range(len(text) - 2))
-        and has_repeated_pair(text)
-    )
+    return any(
+        text[i] == text[i + 2] for i in range(len(text) - 2)
+    ) and has_repeated_pair(text)
 
 
-strings = Path("day05.txt").read_text().splitlines()
+def part1(data: str) -> int:
+    strings = data.splitlines()
 
-# Part 1
-print(sum(map(is_nice_v1, strings)))
+    return sum(map(is_nice_v1, strings))
 
-# Part 2
-print(sum(map(is_nice_v2, strings)))
+
+def part2(data: str) -> int:
+    strings = data.splitlines()
+
+    return sum(map(is_nice_v2, strings))
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

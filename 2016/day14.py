@@ -6,6 +6,7 @@ from itertools import count, islice
 from pathlib import Path
 
 TRIPLE = re.compile(r"(.)\1{2}")
+
 QUINTUPLE = re.compile(r"(.)\1{4}")
 
 WINDOW = 1000
@@ -51,9 +52,7 @@ def find_key(
     future: deque[HashInfo] = deque(islice(stream, WINDOW))
 
     counts: Counter[str] = Counter(
-        char
-        for _, quintuples in future
-        for char in quintuples
+        char for _, quintuples in future for char in quintuples
     )
 
     keys = 0
@@ -77,10 +76,19 @@ def find_key(
     raise RuntimeError("No matching key found")
 
 
-salt = Path("day14.txt").read_text().strip()
+def part1(data: str) -> int:
+    salt = data.strip()
 
-# Part 1
-print(find_key(salt))
+    return find_key(salt)
 
-# Part 2
-print(find_key(salt, stretch=2016))
+
+def part2(data: str) -> int:
+    salt = data.strip()
+
+    return find_key(salt, stretch=2016)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

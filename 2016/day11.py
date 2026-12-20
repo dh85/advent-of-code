@@ -6,6 +6,7 @@ from pathlib import Path
 TOP = 3
 
 type Pair = tuple[int, int]
+
 type State = tuple[int, tuple[Pair, ...]]
 
 
@@ -20,10 +21,9 @@ def parse_floors(lines: list[str]) -> tuple[Pair, ...]:
             positions = elements.setdefault(element, [-1, -1])
             positions[0 if kind == "generator" else 1] = floor
 
-    return tuple(sorted(
-        (generator, microchip)
-        for generator, microchip in elements.values()
-    ))
+    return tuple(
+        sorted((generator, microchip) for generator, microchip in elements.values())
+    )
 
 
 def is_safe(pairs: tuple[Pair, ...]) -> bool:
@@ -58,9 +58,7 @@ def heuristic(elevator: int, pairs: tuple[Pair, ...]) -> int:
 def minimum_steps(pairs: tuple[Pair, ...]) -> int:
     start: State = (0, tuple(sorted(pairs)))
 
-    queue: list[tuple[int, int, State]] = [
-        (heuristic(*start), 0, start)
-    ]
+    queue: list[tuple[int, int, State]] = [(heuristic(*start), 0, start)]
 
     best: dict[State, int] = {start: 0}
 
@@ -96,11 +94,7 @@ def minimum_steps(pairs: tuple[Pair, ...]) -> int:
                     for i, kind in cargo:
                         g, m = moved[i]
 
-                        moved[i] = (
-                            (destination, m)
-                            if kind == 0
-                            else (g, destination)
-                        )
+                        moved[i] = (destination, m) if kind == 0 else (g, destination)
 
                     canonical = tuple(sorted(moved))
 
@@ -110,18 +104,12 @@ def minimum_steps(pairs: tuple[Pair, ...]) -> int:
                     next_state: State = (destination, canonical)
                     next_steps = steps + 1
 
-                    if (
-                        next_state in best
-                        and best[next_state] <= next_steps
-                    ):
+                    if next_state in best and best[next_state] <= next_steps:
                         continue
 
                     best[next_state] = next_steps
 
-                    priority = (
-                        next_steps
-                        + heuristic(destination, canonical)
-                    )
+                    priority = next_steps + heuristic(destination, canonical)
 
                     heappush(
                         queue,
@@ -131,12 +119,19 @@ def minimum_steps(pairs: tuple[Pair, ...]) -> int:
     raise ValueError("No valid elevator route found")
 
 
-pairs = parse_floors(
-    Path("day11.txt").read_text().splitlines()
-)
+def part1(data: str) -> int:
+    pairs = parse_floors(data.splitlines())
 
-# Part 1
-print(minimum_steps(pairs))
+    return minimum_steps(pairs)
 
-# Part 2
-print(minimum_steps((*pairs, (0, 0), (0, 0))))
+
+def part2(data: str) -> int:
+    pairs = parse_floors(data.splitlines())
+
+    return minimum_steps((*pairs, (0, 0), (0, 0)))
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

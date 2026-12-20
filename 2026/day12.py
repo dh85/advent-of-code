@@ -4,6 +4,7 @@ from heapq import heapify, heappop, heappush
 from pathlib import Path
 
 type Point = tuple[int, int]
+
 type Graph = dict[Point, dict[Point, int]]
 
 
@@ -19,15 +20,14 @@ def parse_rooms(
     recursive: dict[str, list[str]] = {}
     mundane: dict[str, list[str]] = {}
 
-    for name, body in zip(
-        parts[1::2], parts[2::2], strict=True
-    ):
+    for name, body in zip(parts[1::2], parts[2::2], strict=True):
         template, layout = re.split(r"\n\s*\n", body.strip())
 
         recursive[name] = template.splitlines()
         mundane[name] = layout.splitlines()
 
     return recursive, mundane
+
 
 def add_edge(
     graph: Graph,
@@ -56,16 +56,11 @@ def compress(graph: Graph, size: int) -> Graph:
             return len(graph[point]) <= 2
 
         y, x = point
-        corner = (
-            y in (0, size - 1)
-            and x in (0, size - 1)
-        )
+        corner = y in (0, size - 1) and x in (0, size - 1)
 
         return not graph[point] and not corner
 
-    queue = deque(
-        point for point in graph if removable(point)
-    )
+    queue = deque(point for point in graph if removable(point))
 
     while queue:
         point = queue.popleft()
@@ -88,9 +83,7 @@ def compress(graph: Graph, size: int) -> Graph:
                 queue.append(neighbour)
 
     # Discard components that cannot reach the boundary.
-    reachable = {
-        point for point in graph if boundary(point)
-    }
+    reachable = {point for point in graph if boundary(point)}
 
     queue = deque(reachable)
 
@@ -102,10 +95,8 @@ def compress(graph: Graph, size: int) -> Graph:
                 reachable.add(neighbour)
                 queue.append(neighbour)
 
-    return {
-        point: graph[point]
-        for point in reachable
-    }
+    return {point: graph[point] for point in reachable}
+
 
 def mundane_graph(layout: list[str]) -> Graph:
     graph: Graph = {
@@ -121,6 +112,7 @@ def mundane_graph(layout: list[str]) -> Graph:
                 add_edge(graph, (y, x), neighbour, 1)
 
     return compress(graph, len(layout))
+
 
 def expand(
     template: list[str],
@@ -168,17 +160,11 @@ def expand(
 
     return compress(graph, len(template) * child_size)
 
-def shortest_path(graph: Graph, size: int) -> int:
-    distances = {
-        point: 0
-        for point in graph
-        if point[1] == 0
-    }
 
-    heap = [
-        (distance, point)
-        for point, distance in distances.items()
-    ]
+def shortest_path(graph: Graph, size: int) -> int:
+    distances = {point: 0 for point in graph if point[1] == 0}
+
+    heap = [(distance, point) for point, distance in distances.items()]
 
     heapify(heap)
 
@@ -194,24 +180,19 @@ def shortest_path(graph: Graph, size: int) -> int:
         for neighbour, weight in graph[point].items():
             candidate = distance + weight
 
-            if (
-                neighbour not in distances
-                or candidate < distances[neighbour]
-            ):
+            if neighbour not in distances or candidate < distances[neighbour]:
                 distances[neighbour] = candidate
                 heappush(heap, (candidate, neighbour))
 
     raise ValueError("No route through the workshop")
+
 
 def solve(
     recursive: dict[str, list[str]],
     mundane: dict[str, list[str]],
     expansions: int,
 ) -> int:
-    graphs = {
-        name: mundane_graph(layout)
-        for name, layout in mundane.items()
-    }
+    graphs = {name: mundane_graph(layout) for name, layout in mundane.items()}
 
     size = len(mundane["T"])
     multiplier = len(recursive["T"])
@@ -219,8 +200,7 @@ def solve(
     # Include the initial recursive deployment of T.
     for _ in range(expansions + 1):
         graphs = {
-            name: expand(template, graphs, size)
-            for name, template in recursive.items()
+            name: expand(template, graphs, size) for name, template in recursive.items()
         }
 
         size *= multiplier
@@ -228,9 +208,12 @@ def solve(
     return shortest_path(graphs["T"], size)
 
 
-recursive, mundane = parse_rooms(
-    Path("day12.txt").read_text()
-)
+def part1(data: str) -> int:
+    recursive, mundane = parse_rooms(data)
 
-# Part 1
-print(solve(recursive, mundane, expansions=8))
+    return solve(recursive, mundane, expansions=8)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")

@@ -1,7 +1,10 @@
 from pathlib import Path
 from typing import Literal
 
-from intcode import run_intcode
+if __package__:
+    from .intcode import decode_ascii, encode_ascii, parse_program, run_intcode
+else:
+    from intcode import decode_ascii, encode_ascii, parse_program, run_intcode
 
 
 def run_springdroid(
@@ -13,39 +16,53 @@ def run_springdroid(
         raise ValueError("Springscript exceeds instruction limit")
 
     script = "\n".join([*instructions, mode]) + "\n"
-    inputs = list(map(ord, script))
+    inputs = encode_ascii(script)
 
     _, outputs = run_intcode(program, inputs)
 
     if outputs and outputs[-1] > 255:
         return outputs[-1]
 
-    print("".join(map(chr, outputs)))
+    print(decode_ascii(outputs))
     raise RuntimeError("Springdroid failed to cross the hull")
 
 
-program = [
-    int(value)
-    for value in Path("day21.txt").read_text().strip().split(",")
-]
+def part1(data: str) -> int:
+    program = parse_program(data)
 
-walk_instructions = [
-    "OR A J",
-    "AND B J",
-    "AND C J",
-    "NOT J J",
-    "AND D J",
-]
+    walk_instructions = [
+        "OR A J",
+        "AND B J",
+        "AND C J",
+        "NOT J J",
+        "AND D J",
+    ]
 
-run_instructions = [
-    *walk_instructions,
-    "OR E T",
-    "OR H T",
-    "AND T J",
-]
+    return run_springdroid(program, walk_instructions)
 
-print(f"Part 1: {run_springdroid(program, walk_instructions)}")
 
-print(
-    f"Part 2: {run_springdroid(program, run_instructions, 'RUN')}"
-)
+def part2(data: str) -> int:
+    program = parse_program(data)
+
+    walk_instructions = [
+        "OR A J",
+        "AND B J",
+        "AND C J",
+        "NOT J J",
+        "AND D J",
+    ]
+
+    run_instructions = [
+        *walk_instructions,
+        "OR E T",
+        "OR H T",
+        "AND T J",
+    ]
+
+    return run_springdroid(program, run_instructions, "RUN")
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

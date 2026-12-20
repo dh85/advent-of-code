@@ -30,6 +30,7 @@ def orbit_depths(parents: dict[str, str]) -> dict[str, int]:
 
     return depths
 
+
 def orbital_transfers(parents: dict[str, str]) -> int:
     current = parents["YOU"]
     steps = 0
@@ -57,11 +58,21 @@ def orbital_transfers(parents: dict[str, str]) -> int:
     return ancestors[current] + steps
 
 
-parents = parse_orbits(Path("day06.txt").read_text())
+def part1(data: str) -> int:
+    parents = parse_orbits(data)
 
-# Part 1
-depths = orbit_depths(parents)
-print(sum(depths.values()))
+    depths = orbit_depths(parents)
 
-# Part 2
-print(orbital_transfers(parents))
+    return sum(depths.values())
+
+
+def part2(data: str) -> int:
+    parents = parse_orbits(data)
+
+    return orbital_transfers(parents)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

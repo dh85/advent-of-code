@@ -11,20 +11,28 @@ comparisons = {
     "!=": operator.ne,
 }
 
-registers: dict[str, int] = defaultdict(int)
-highest_ever = 0
 
-for line in Path("day08.txt").read_text().splitlines():
-    register, action, amount, _, target, comparison, value = line.split()
+def solve(data: str) -> tuple[int, int]:
+    registers: dict[str, int] = defaultdict(int)
 
-    registers.setdefault(register, 0)
+    highest_ever = 0
 
-    if comparisons[comparison](registers[target], int(value)):
-        registers[register] += int(amount) if action == "inc" else -int(amount)
-        highest_ever = max(highest_ever, registers[register])
+    for line in data.splitlines():
+        register, action, amount, _, target, comparison, value = line.split()
 
-# Part 1
-print(max(registers.values()))
+        registers.setdefault(register, 0)
 
-# Part 2
-print(highest_ever)
+        if comparisons[comparison](registers[target], int(value)):
+            registers[register] += int(amount) if action == "inc" else -int(amount)
+            highest_ever = max(highest_ever, registers[register])
+
+    answer1 = max(registers.values())
+
+    return answer1, highest_ever
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

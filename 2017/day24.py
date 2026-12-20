@@ -47,13 +47,20 @@ def build_bridges(components: list[Component]) -> tuple[int, int]:
     return strongest, longest_strength
 
 
-components: list[Component] = []
+def solve(data: str) -> tuple[int, int]:
+    components: list[Component] = []
 
-for line in Path("day24.txt").read_text().splitlines():
-    a, b = map(int, line.split("/"))
-    components.append((a, b))
+    for line in data.splitlines():
+        a, b = map(int, line.split("/"))
+        components.append((a, b))
 
-part1, part2 = build_bridges(components)
+    part1, part2 = build_bridges(components)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

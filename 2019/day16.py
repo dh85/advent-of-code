@@ -33,6 +33,7 @@ def fft(signal: list[int], phases: int = 100) -> str:
 
     return "".join(map(str, signal[:8]))
 
+
 def decode_message(
     signal: list[int],
     repeats: int = 10_000,
@@ -44,10 +45,7 @@ def decode_message(
     if not size // 2 <= offset <= size - 8:
         raise ValueError("Message offset outside supported range")
 
-    tail = bytearray(
-        signal[i % len(signal)]
-        for i in range(offset, size)
-    )
+    tail = bytearray(signal[i % len(signal)] for i in range(offset, size))
 
     for _ in range(phases):
         total = 0
@@ -59,7 +57,19 @@ def decode_message(
     return "".join(map(str, tail[:8]))
 
 
-signal = list(map(int, Path("day16.txt").read_text().strip()))
+def part1(data: str) -> str:
+    signal = list(map(int, data.strip()))
 
-print(fft(signal))
-print(decode_message(signal))
+    return fft(signal)
+
+
+def part2(data: str) -> str:
+    signal = list(map(int, data.strip()))
+
+    return decode_message(signal)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

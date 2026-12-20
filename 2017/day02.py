@@ -10,13 +10,19 @@ def divisible_result(row: list[int]) -> int:
     raise ValueError("No evenly divisible pair found")
 
 
-rows = [
-    list(map(int, line.split()))
-    for line in Path("day02.txt").read_text().splitlines()
-]
+def part1(data: str) -> int:
+    rows = [list(map(int, line.split())) for line in data.splitlines()]
 
-# Part 1
-print(sum(max(row) - min(row) for row in rows))
+    return sum(max(row) - min(row) for row in rows)
 
-# Part 2
-print(sum(map(divisible_result, rows)))
+
+def part2(data: str) -> int:
+    rows = [list(map(int, line.split())) for line in data.splitlines()]
+
+    return sum(map(divisible_result, rows))
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

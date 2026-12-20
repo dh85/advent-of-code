@@ -61,9 +61,7 @@ class Computer:
                     return True
 
             case _:
-                raise ValueError(
-                    f"Unknown instruction: {self.program[self.position]}"
-                )
+                raise ValueError(f"Unknown instruction: {self.program[self.position]}")
 
         self.position += 1
         return True
@@ -93,13 +91,19 @@ def duet(program: list[list[str]]) -> int:
             return computer1.sent
 
 
-program = [
-    line.split()
-    for line in Path("day18.txt").read_text().splitlines()
-]
+def part1(data: str) -> int:
+    program = [line.split() for line in data.splitlines()]
 
-# Part 1
-print(recover(program))
+    return recover(program)
 
-# Part 2
-print(duet(program))
+
+def part2(data: str) -> int:
+    program = [line.split() for line in data.splitlines()]
+
+    return duet(program)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

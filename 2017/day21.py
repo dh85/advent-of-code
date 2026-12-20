@@ -6,7 +6,7 @@ Pattern = tuple[str, ...]
 
 
 def rotate(pattern: Pattern) -> Pattern:
-    return tuple("".join(row) for row in zip(*pattern[::-1]))
+    return tuple("".join(row) for row in zip(*pattern[::-1], strict=False))
 
 
 def flip(pattern: Pattern) -> Pattern:
@@ -40,10 +40,7 @@ def enhance(grid: Pattern, rules: dict[Pattern, Pattern]) -> Pattern:
         rows = [""] * output_size
 
         for x in range(0, size, block_size):
-            block = tuple(
-                grid[y + dy][x:x + block_size]
-                for dy in range(block_size)
-            )
+            block = tuple(grid[y + dy][x : x + block_size] for dy in range(block_size))
 
             enhanced = rules[block]
 
@@ -64,14 +61,16 @@ def fractal_art(rules: dict[Pattern, Pattern], iterations: int) -> int:
             grid = enhance(grid, rules)
 
         return Counter(
-            tuple(grid[y + dy][x:x + 3] for dy in range(3))
+            tuple(grid[y + dy][x : x + 3] for dy in range(3))
             for y in range(0, 9, 3)
             for x in range(0, 9, 3)
         )
 
-    counts: Counter[Pattern] = Counter({
-        (".#.", "..#", "###"): 1,
-    })
+    counts: Counter[Pattern] = Counter(
+        {
+            (".#.", "..#", "###"): 1,
+        }
+    )
 
     cycles, remainder = divmod(iterations, 3)
 
@@ -95,10 +94,19 @@ def fractal_art(rules: dict[Pattern, Pattern], iterations: int) -> int:
     return total
 
 
-rules = parse_rules(Path("day21.txt").read_text())
+def part1(data: str) -> int:
+    rules = parse_rules(data)
 
-# Part 1
-print(fractal_art(rules, 5))
+    return fractal_art(rules, 5)
 
-# Part 2
-print(fractal_art(rules, 18))
+
+def part2(data: str) -> int:
+    rules = parse_rules(data)
+
+    return fractal_art(rules, 18)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

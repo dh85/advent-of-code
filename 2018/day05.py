@@ -22,11 +22,21 @@ def shortest_polymer(polymer: str) -> int:
     )
 
 
-polymer = Path("day05.txt").read_text().strip()
+def part1(data: str) -> int:
+    polymer = data.strip()
 
-# Part 1
-reduced = react(polymer)
-print(len(reduced))
+    reduced = react(polymer)
 
-# Part 2
-print(shortest_polymer(polymer))
+    return len(reduced)
+
+
+def part2(data: str) -> int:
+    polymer = data.strip()
+
+    return shortest_polymer(polymer)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

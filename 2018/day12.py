@@ -5,9 +5,7 @@ def parse_input(data: str) -> tuple[set[int], set[str]]:
     initial, rules = data.strip().split("\n\n")
 
     plants = {
-        i
-        for i, pot in enumerate(initial.removeprefix("initial state: "))
-        if pot == "#"
+        i for i, pot in enumerate(initial.removeprefix("initial state: ")) if pot == "#"
     }
 
     growing_rules: set[str] = set()
@@ -28,8 +26,7 @@ def next_generation(plants: set[int], rules: set[str]) -> set[int]:
 
     for pot in range(min(plants) - 2, max(plants) + 3):
         pattern = "".join(
-            "#" if neighbour in plants else "."
-            for neighbour in range(pot - 2, pot + 3)
+            "#" if neighbour in plants else "." for neighbour in range(pot - 2, pot + 3)
         )
 
         if pattern in rules:
@@ -55,10 +52,7 @@ def simulate(plants: set[int], rules: set[str], generations: int) -> int:
             cycles = (generations - generation) // period
 
             if cycles:
-                plants = {
-                    pot + cycles * shift
-                    for pot in plants
-                }
+                plants = {pot + cycles * shift for pot in plants}
                 generation += cycles * period
                 continue
         else:
@@ -70,10 +64,19 @@ def simulate(plants: set[int], rules: set[str], generations: int) -> int:
     return sum(plants)
 
 
-plants, rules = parse_input(Path("day12.txt").read_text())
+def part1(data: str) -> int:
+    plants, rules = parse_input(data)
 
-# Part 1
-print(simulate(plants, rules, 20))
+    return simulate(plants, rules, 20)
 
-# Part 2
-print(simulate(plants, rules, 50_000_000_000))
+
+def part2(data: str) -> int:
+    plants, rules = parse_input(data)
+
+    return simulate(plants, rules, 50000000000)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

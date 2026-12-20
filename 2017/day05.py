@@ -16,10 +16,19 @@ def escape(offsets: list[int], part2: bool = False) -> int:
     return steps
 
 
-offsets = list(map(int, Path("day05.txt").read_text().split()))
+def part1(data: str) -> int:
+    offsets = list(map(int, data.split()))
 
-# Part 1
-print(escape(offsets))
+    return escape(offsets)
 
-# Part 2
-print(escape(offsets, part2=True))
+
+def part2(data: str) -> int:
+    offsets = list(map(int, data.split()))
+
+    return escape(offsets, part2=True)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

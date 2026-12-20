@@ -67,9 +67,7 @@ def parse_armies(data: str, boost: int = 0) -> list[Group]:
                     army=army,
                     units=int(units),
                     hp=int(hp),
-                    attack=int(attack) + (
-                        boost if army == "Immune System" else 0
-                    ),
+                    attack=int(attack) + (boost if army == "Immune System" else 0),
                     attack_type=attack_type,
                     initiative=int(initiative),
                     weaknesses=weaknesses,
@@ -94,11 +92,7 @@ def battle(data: str, boost: int = 0) -> tuple[str | None, int]:
             reverse=True,
         ):
             target = max(
-                (
-                    g
-                    for g in groups
-                    if g.army != attacker.army and g not in claimed
-                ),
+                (g for g in groups if g.army != attacker.army and g not in claimed),
                 key=lambda g: (
                     attacker.damage_to(g),
                     g.power,
@@ -143,6 +137,7 @@ def battle(data: str, boost: int = 0) -> tuple[str | None, int]:
 
     return winner, survivors
 
+
 def minimum_boost(data: str) -> tuple[int, int]:
     boost = 0
 
@@ -155,17 +150,23 @@ def minimum_boost(data: str) -> tuple[int, int]:
         boost += 1
 
 
-data = Path("day24.txt").read_text()
+def part1(data: str) -> int:
+    winner, survivors = battle(data)
 
-# Part 1
-winner, survivors = battle(data)
+    if winner is None:
+        raise RuntimeError("Combat ended in a stalemate")
 
-if winner is None:
-    raise RuntimeError("Combat ended in a stalemate")
+    return survivors
 
-print(survivors)
 
-# Part 2
-boost, survivors = minimum_boost(data)
+def part2(data: str) -> int:
 
-print(survivors)
+    _boost, survivors = minimum_boost(data)
+
+    return survivors
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

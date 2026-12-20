@@ -39,21 +39,33 @@ def lowest_allowed(intervals: list[Interval]) -> int:
     return candidate
 
 
-intervals: list[Interval] = []
+def parse_blocked(data: str) -> list[Interval]:
+    intervals: list[Interval] = []
 
-for line in Path("day20.txt").read_text().splitlines():
-    start, end = map(int, line.split("-"))
-    intervals.append((start, end))
+    for line in data.splitlines():
+        start, end = map(int, line.split("-"))
+        intervals.append((start, end))
 
-blocked = merge_intervals(intervals)
+    blocked = merge_intervals(intervals)
 
-# Part 1
-print(lowest_allowed(blocked))
+    return blocked
 
-# Part 2
-blocked_count = sum(
-    end - start + 1
-    for start, end in blocked
-)
 
-print((1 << 32) - blocked_count)
+def part1(data: str) -> int:
+    blocked = parse_blocked(data)
+
+    return lowest_allowed(blocked)
+
+
+def part2(data: str) -> int:
+    blocked = parse_blocked(data)
+
+    blocked_count = sum(end - start + 1 for start, end in blocked)
+
+    return (1 << 32) - blocked_count
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

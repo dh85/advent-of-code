@@ -1,14 +1,21 @@
 from itertools import batched
 from pathlib import Path
 
-from intcode import Intcode, run_intcode
+if __package__:
+    from .intcode import Intcode, parse_program, run_intcode
+else:
+    from intcode import Intcode, parse_program, run_intcode
 
 type Position = tuple[int, int]
 
 EMPTY = 0
+
 WALL = 1
+
 BLOCK = 2
+
 PADDLE = 3
+
 BALL = 4
 
 
@@ -42,10 +49,7 @@ def play_game(program: list[int]) -> int:
                 break
 
             # The program is waiting for joystick input.
-            joystick = (
-                (ball_x > paddle_x)
-                - (ball_x < paddle_x)
-            )
+            joystick = (ball_x > paddle_x) - (ball_x < paddle_x)
 
             computer.inputs.append(joystick)
             continue
@@ -76,13 +80,21 @@ def play_game(program: list[int]) -> int:
     return score
 
 
-program = list(
-    map(int, Path("day13.txt").read_text().strip().split(","))
-)
+def part1(data: str) -> int:
+    program = parse_program(data)
 
-# Part 1
-screen = build_screen(program)
-print(sum(tile == BLOCK for tile in screen.values()))
+    screen = build_screen(program)
 
-# Part 2
-print(play_game(program))
+    return sum(tile == BLOCK for tile in screen.values())
+
+
+def part2(data: str) -> int:
+    program = parse_program(data)
+
+    return play_game(program)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

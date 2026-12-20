@@ -38,9 +38,16 @@ def passwords(door_id: str) -> tuple[str, str]:
     return "".join(part1), "".join(part2)
 
 
-door_id = Path("day05.txt").read_text().strip()
+def solve(data: str) -> tuple[str, str]:
+    door_id = data.strip()
 
-part1, part2 = passwords(door_id)
+    part1, part2 = passwords(door_id)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

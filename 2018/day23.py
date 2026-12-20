@@ -4,7 +4,9 @@ from heapq import heappop, heappush
 from pathlib import Path
 
 type Position = tuple[int, int, int]
+
 type Cube = tuple[int, int, int, int]
+
 type SearchEntry = tuple[int, int, int, int, int, int]
 
 
@@ -32,8 +34,7 @@ def strongest_range(bots: list[Nanobot]) -> int:
     strongest = max(bots, key=lambda bot: bot.radius)
 
     return sum(
-        manhattan(strongest.position, bot.position) <= strongest.radius
-        for bot in bots
+        manhattan(strongest.position, bot.position) <= strongest.radius for bot in bots
     )
 
 
@@ -67,10 +68,7 @@ def best_distance(bots: list[Nanobot]) -> int:
     queue: list[SearchEntry] = []
 
     def push(cube: Cube) -> None:
-        count = sum(
-            distance_to_cube(bot.position, cube) <= bot.radius
-            for bot in bots
-        )
+        count = sum(distance_to_cube(bot.position, cube) <= bot.radius for bot in bots)
 
         if count == 0:
             return
@@ -99,10 +97,19 @@ def best_distance(bots: list[Nanobot]) -> int:
     raise ValueError("No suitable position found")
 
 
-bots = parse_input(Path("day23.txt").read_text())
+def part1(data: str) -> int:
+    bots = parse_input(data)
 
-# Part 1
-print(strongest_range(bots))
+    return strongest_range(bots)
 
-# Part 2
-print(best_distance(bots))
+
+def part2(data: str) -> int:
+    bots = parse_input(data)
+
+    return best_distance(bots)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

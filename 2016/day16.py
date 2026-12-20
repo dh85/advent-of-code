@@ -27,19 +27,24 @@ def dragon_checksum(seed: str, size: int) -> str:
     block = size & -size
 
     return "".join(
-        str(
-            parity(i)
-            ^ parity(i + block)
-            ^ int(block > 1)
-        )
+        str(parity(i) ^ parity(i + block) ^ int(block > 1))
         for i in range(0, size, block)
     )
 
 
-seed = Path("day16.txt").read_text().strip()
+def part1(data: str) -> str:
+    seed = data.strip()
 
-# Part 1
-print(dragon_checksum(seed, 272))
+    return dragon_checksum(seed, 272)
 
-# Part 2
-print(dragon_checksum(seed, 35_651_584))
+
+def part2(data: str) -> str:
+    seed = data.strip()
+
+    return dragon_checksum(seed, 35651584)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

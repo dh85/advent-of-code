@@ -29,10 +29,7 @@ def parse_sue(line: str) -> tuple[int, dict[str, int]]:
 
     properties = {
         key: int(value)
-        for key, value in (
-            item.split(": ")
-            for item in attributes.split(", ")
-        )
+        for key, value in (item.split(": ") for item in attributes.split(", "))
     }
 
     return number, properties
@@ -43,28 +40,36 @@ def matches(
     use_ranges: bool = False,
 ) -> bool:
     return all(
-        (COMPARISONS.get(key, eq) if use_ranges else eq)(
-            value, TARGET[key]
-        )
+        (COMPARISONS.get(key, eq) if use_ranges else eq)(value, TARGET[key])
         for key, value in properties.items()
     )
 
 
-sues = list(map(
-    parse_sue,
-    Path("day16.txt").read_text().splitlines(),
-))
+def part1(data: str) -> int:
+    sues = list(
+        map(
+            parse_sue,
+            data.splitlines(),
+        )
+    )
 
-# Part 1
-print(next(
-    number
-    for number, properties in sues
-    if matches(properties)
-))
+    return next((number for number, properties in sues if matches(properties)))
 
-# Part 2
-print(next(
-    number
-    for number, properties in sues
-    if matches(properties, use_ranges=True)
-))
+
+def part2(data: str) -> int:
+    sues = list(
+        map(
+            parse_sue,
+            data.splitlines(),
+        )
+    )
+
+    return next(
+        (number for number, properties in sues if matches(properties, use_ranges=True))
+    )
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

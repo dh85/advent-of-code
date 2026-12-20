@@ -17,10 +17,7 @@ def minimum_instructions(barcode: str) -> int:
 
     known = sum(masks.values())
 
-    others = {
-        colour: known ^ mask
-        for colour, mask in masks.items()
-    }
+    others = {colour: known ^ mask for colour, mask in masks.items()}
 
     # Each set bit represents an incompatible distance.
     conflicts = 0
@@ -40,10 +37,19 @@ def minimum_instructions(barcode: str) -> int:
     )
 
 
-barcodes = Path("day04.txt").read_text().splitlines()
+def part1(data: str) -> int:
+    barcodes = data.splitlines()
 
-# Part 1
-print(sum(map(minimum_instructions, barcodes)))
+    return sum(map(minimum_instructions, barcodes))
 
-# Part 2
-print(minimum_instructions("".join(barcodes)))
+
+def part2(data: str) -> int:
+    barcodes = data.splitlines()
+
+    return minimum_instructions("".join(barcodes))
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

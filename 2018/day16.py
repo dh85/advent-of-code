@@ -1,72 +1,12 @@
 import re
 from pathlib import Path
 
+if __package__:
+    from .elfcode import OPCODES, execute
+else:
+    from elfcode import OPCODES, execute
+
 type Sample = tuple[list[int], list[int], list[int]]
-
-OPCODES = [
-    "addr", "addi",
-    "mulr", "muli",
-    "banr", "bani",
-    "borr", "bori",
-    "setr", "seti",
-    "gtir", "gtri", "gtrr",
-    "eqir", "eqri", "eqrr",
-]
-
-
-def execute(
-    opcode: str,
-    registers: list[int],
-    a: int,
-    b: int,
-    c: int,
-) -> list[int]:
-    result = registers.copy()
-
-    match opcode:
-        case "addr":
-            result[c] = registers[a] + registers[b]
-        case "addi":
-            result[c] = registers[a] + b
-
-        case "mulr":
-            result[c] = registers[a] * registers[b]
-        case "muli":
-            result[c] = registers[a] * b
-
-        case "banr":
-            result[c] = registers[a] & registers[b]
-        case "bani":
-            result[c] = registers[a] & b
-
-        case "borr":
-            result[c] = registers[a] | registers[b]
-        case "bori":
-            result[c] = registers[a] | b
-
-        case "setr":
-            result[c] = registers[a]
-        case "seti":
-            result[c] = a
-
-        case "gtir":
-            result[c] = int(a > registers[b])
-        case "gtri":
-            result[c] = int(registers[a] > b)
-        case "gtrr":
-            result[c] = int(registers[a] > registers[b])
-
-        case "eqir":
-            result[c] = int(a == registers[b])
-        case "eqri":
-            result[c] = int(registers[a] == b)
-        case "eqrr":
-            result[c] = int(registers[a] == registers[b])
-
-        case _:
-            raise ValueError(f"Unknown opcode: {opcode}")
-
-    return result
 
 
 def parse_input(data: str) -> list[Sample]:
@@ -79,11 +19,13 @@ def parse_input(data: str) -> list[Sample]:
     )
 
     for before, instruction, after in re.findall(pattern, data):
-        samples.append((
-            list(map(int, before.split(","))),
-            list(map(int, instruction.split())),
-            list(map(int, after.split(","))),
-        ))
+        samples.append(
+            (
+                list(map(int, before.split(","))),
+                list(map(int, instruction.split())),
+                list(map(int, after.split(","))),
+            )
+        )
 
     return samples
 
@@ -105,20 +47,16 @@ def matching_opcodes(sample: Sample) -> set[str]:
 
     return matches
 
+
 def identify_opcodes(samples: list[Sample]) -> dict[int, str]:
-    candidates: dict[int, set[str]] = {
-        number: set(OPCODES)
-        for number in range(16)
-    }
+    candidates: dict[int, set[str]] = {number: set(OPCODES) for number in range(16)}
 
     # Narrow down candidates using every observed sample.
     for sample in samples:
         _, instruction, _ = sample
         number = instruction[0]
 
-        candidates[number].intersection_update(
-            matching_opcodes(sample)
-        )
+        candidates[number].intersection_update(matching_opcodes(sample))
 
     mapping: dict[int, str] = {}
 
@@ -128,9 +66,7 @@ def identify_opcodes(samples: list[Sample]) -> dict[int, str]:
             raise ValueError("Inconsistent opcode samples")
 
         resolved = [
-            number
-            for number, possible in candidates.items()
-            if len(possible) == 1
+            number for number, possible in candidates.items() if len(possible) == 1
         ]
 
         if not resolved:
@@ -155,9 +91,7 @@ def parse_program(data: str) -> list[list[int]]:
         raise ValueError("Missing instruction samples")
 
     return [
-        list(map(int, line.split()))
-        for line in program.splitlines()
-        if line.strip()
+        list(map(int, line.split())) for line in program.splitlines() if line.strip()
     ]
 
 
@@ -179,14 +113,23 @@ def run_program(
     return registers[0]
 
 
-data = Path("day16.txt").read_text()
-samples = parse_input(data)
+def part1(data: str) -> int:
+    samples = parse_input(data)
 
-# Part 1
-print(sum(len(matching_opcodes(sample)) >= 3 for sample in samples))
+    return sum(len(matching_opcodes(sample)) >= 3 for sample in samples)
 
-# Part 2
-mapping = identify_opcodes(samples)
-program = parse_program(data)
 
-print(run_program(program, mapping))
+def part2(data: str) -> int:
+    samples = parse_input(data)
+
+    mapping = identify_opcodes(samples)
+
+    program = parse_program(data)
+
+    return run_program(program, mapping)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

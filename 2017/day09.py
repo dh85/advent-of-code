@@ -31,9 +31,16 @@ def process_stream(stream: str) -> tuple[int, int]:
     return score, garbage_count
 
 
-stream = Path("day09.txt").read_text().strip()
+def solve(data: str) -> tuple[int, int]:
+    stream = data.strip()
 
-part1, part2 = process_stream(stream)
+    part1, part2 = process_stream(stream)
 
-print(part1)
-print(part2)
+    return part1, part2
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

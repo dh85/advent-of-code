@@ -19,7 +19,7 @@ def common_letters(box_ids: list[str]) -> str:
         seen: dict[str, str] = {}
 
         for box_id in box_ids:
-            signature = box_id[:i] + box_id[i + 1:]
+            signature = box_id[:i] + box_id[i + 1 :]
 
             if signature in seen and seen[signature] != box_id[i]:
                 return signature
@@ -29,10 +29,19 @@ def common_letters(box_ids: list[str]) -> str:
     raise ValueError("No matching box IDs found")
 
 
-box_ids = Path("day02.txt").read_text().splitlines()
+def part1(data: str) -> int:
+    box_ids = data.splitlines()
 
-# Part 1
-print(checksum(box_ids))
+    return checksum(box_ids)
 
-# Part 2
-print(common_letters(box_ids))
+
+def part2(data: str) -> str:
+    box_ids = data.splitlines()
+
+    return common_letters(box_ids)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

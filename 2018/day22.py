@@ -2,13 +2,17 @@ from heapq import heappop, heappush
 from pathlib import Path
 
 type Position = tuple[int, int]
+
 type State = tuple[int, int, int]
 
 NEITHER = 0
+
 TORCH = 1
+
 CLIMBING = 2
 
 TOOLS = (NEITHER, TORCH, CLIMBING)
+
 DIRECTIONS = [(0, -1), (0, 1), (-1, 0), (1, 0)]
 
 
@@ -28,24 +32,14 @@ class Cave:
         old_width = self.width
         old_height = self.height
 
-        width = (
-            max(x + 1, old_width * 2)
-            if x >= old_width
-            else old_width
-        )
+        width = max(x + 1, old_width * 2) if x >= old_width else old_width
 
-        height = (
-            max(y + 1, old_height * 2)
-            if y >= old_height
-            else old_height
-        )
+        height = max(y + 1, old_height * 2) if y >= old_height else old_height
 
         for row in self.erosion:
             row.extend([0] * (width - old_width))
 
-        self.erosion.extend(
-            [[0] * width for _ in range(height - old_height)]
-        )
+        self.erosion.extend([[0] * width for _ in range(height - old_height)])
 
         for cy in range(height):
             start = old_width if cy < old_height else 0
@@ -58,14 +52,9 @@ class Cave:
                 elif cx == 0:
                     geologic_index = cy * 48271
                 else:
-                    geologic_index = (
-                        self.erosion[cy][cx - 1]
-                        * self.erosion[cy - 1][cx]
-                    )
+                    geologic_index = self.erosion[cy][cx - 1] * self.erosion[cy - 1][cx]
 
-                self.erosion[cy][cx] = (
-                    geologic_index + self.depth
-                ) % 20183
+                self.erosion[cy][cx] = (geologic_index + self.depth) % 20183
 
         self.width = width
         self.height = height
@@ -79,11 +68,7 @@ class Cave:
 
         self.ensure(tx, ty)
 
-        return sum(
-            self.erosion[y][x] % 3
-            for y in range(ty + 1)
-            for x in range(tx + 1)
-        )
+        return sum(self.erosion[y][x] % 3 for y in range(ty + 1) for x in range(tx + 1))
 
 
 def parse_input(data: str) -> tuple[int, Position]:
@@ -109,9 +94,7 @@ def rescue(cave: Cave) -> int:
 
         return distance + switch_cost
 
-    queue: list[tuple[int, int, State]] = [
-        (heuristic(start), 0, start)
-    ]
+    queue: list[tuple[int, int, State]] = [(heuristic(start), 0, start)]
 
     best: dict[State, int] = {start: 0}
 
@@ -158,11 +141,23 @@ def rescue(cave: Cave) -> int:
     raise ValueError("No route to target")
 
 
-depth, target = parse_input(Path("day22.txt").read_text())
-cave = Cave(depth, target)
+def part1(data: str) -> int:
+    depth, target = parse_input(data)
 
-# Part 1
-print(cave.risk_level())
+    cave = Cave(depth, target)
 
-# Part 2
-print(rescue(cave))
+    return cave.risk_level()
+
+
+def part2(data: str) -> int:
+    depth, target = parse_input(data)
+
+    cave = Cave(depth, target)
+
+    return rescue(cave)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

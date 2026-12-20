@@ -41,6 +41,7 @@ def closest_intersection(
 
     return min(abs(x) + abs(y) for x, y in intersections)
 
+
 def fewest_combined_steps(
     wire1: dict[Position, int],
     wire2: dict[Position, int],
@@ -48,19 +49,30 @@ def fewest_combined_steps(
     intersections = wire1.keys() & wire2.keys()
     intersections.discard((0, 0))
 
-    return min(
-        wire1[position] + wire2[position]
-        for position in intersections
-    )
+    return min(wire1[position] + wire2[position] for position in intersections)
 
 
-path1, path2 = Path("day03.txt").read_text().strip().splitlines()
+def part1(data: str) -> int:
+    path1, path2 = data.strip().splitlines()
 
-wire1 = trace_wire(path1)
-wire2 = trace_wire(path2)
+    wire1 = trace_wire(path1)
 
-# Part 1
-print(closest_intersection(wire1, wire2))
+    wire2 = trace_wire(path2)
 
-# Part 2
-print(fewest_combined_steps(wire1, wire2))
+    return closest_intersection(wire1, wire2)
+
+
+def part2(data: str) -> int:
+    path1, path2 = data.strip().splitlines()
+
+    wire1 = trace_wire(path1)
+
+    wire2 = trace_wire(path2)
+
+    return fewest_combined_steps(wire1, wire2)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

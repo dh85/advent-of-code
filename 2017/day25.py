@@ -2,19 +2,20 @@ import re
 from pathlib import Path
 
 Rule = tuple[int, int, str]
+
 Rules = dict[tuple[str, int], Rule]
 
 
 def parse_blueprint(data: str) -> tuple[str, int, Rules]:
     header, *blocks = data.strip().split("\n\n")
 
-    state, = re.findall(r"Begin in state (\w+)\.", header)
-    steps, = re.findall(r"after (\d+) steps", header)
+    (state,) = re.findall(r"Begin in state (\w+)\.", header)
+    (steps,) = re.findall(r"after (\d+) steps", header)
 
     rules: Rules = {}
 
     for block in blocks:
-        name, = re.findall(r"In state (\w+):", block)
+        (name,) = re.findall(r"In state (\w+):", block)
 
         instructions = re.findall(
             r"If the current value is ([01]):\s+"
@@ -55,8 +56,14 @@ def diagnostic_checksum(
     return len(tape)
 
 
-blueprint = Path("day25.txt").read_text()
+def part1(data: str) -> int:
+    blueprint = data
 
-state, steps, rules = parse_blueprint(blueprint)
+    state, steps, rules = parse_blueprint(blueprint)
 
-print(diagnostic_checksum(state, steps, rules))
+    return diagnostic_checksum(state, steps, rules)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")

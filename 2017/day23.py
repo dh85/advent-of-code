@@ -48,10 +48,7 @@ def is_composite(number: int) -> bool:
     if number % 2 == 0:
         return True
 
-    return any(
-        number % divisor == 0
-        for divisor in range(3, isqrt(number) + 1, 2)
-    )
+    return any(number % divisor == 0 for divisor in range(3, isqrt(number) + 1, 2))
 
 
 def optimise(program: list[list[str]]) -> int:
@@ -71,20 +68,24 @@ def optimise(program: list[list[str]]) -> int:
     if step <= 0 or end < start or (end - start) % step != 0:
         raise ValueError("Unexpected arithmetic sequence")
 
-    return sum(
-        is_composite(number)
-        for number in range(start, end + 1, step)
-    )
+    return sum(is_composite(number) for number in range(start, end + 1, step))
 
 
-program = [
-    line.split()
-    for line in Path("day23.txt").read_text().splitlines()
-]
+def part1(data: str) -> int:
+    program = [line.split() for line in data.splitlines()]
 
-# Part 1
-_, mul_count = execute(program)
-print(mul_count)
+    _, mul_count = execute(program)
 
-# Part 2
-print(optimise(program))
+    return mul_count
+
+
+def part2(data: str) -> int:
+    program = [line.split() for line in data.splitlines()]
+
+    return optimise(program)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

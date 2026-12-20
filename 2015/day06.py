@@ -28,47 +28,54 @@ def decrease(planes: list[int], mask: int) -> None:
         bit += 1
 
 
-instructions = Path("day06.txt").read_text().splitlines()
+def solve(data: str) -> tuple[int, int]:
+    instructions = data.splitlines()
 
-# Part 1: One bit per light.
-lights = [0] * SIZE
+    lights = [0] * SIZE
 
-# Part 2: Multiple bits per light.
-# Brightness cannot exceed twice the instruction count.
-bits = (2 * len(instructions)).bit_length()
-brightness = [[0] * bits for _ in range(SIZE)]
+    # Brightness cannot exceed twice the instruction count.
+    bits = (2 * len(instructions)).bit_length()
 
-for line in instructions:
-    action, start, _, end = line.rsplit(" ", 3)
+    brightness = [[0] * bits for _ in range(SIZE)]
 
-    x1, y1 = map(int, start.split(","))
-    x2, y2 = map(int, end.split(","))
+    for line in instructions:
+        action, start, _, end = line.rsplit(" ", 3)
 
-    mask = ((1 << (x2 - x1 + 1)) - 1) << x1
+        x1, y1 = map(int, start.split(","))
+        x2, y2 = map(int, end.split(","))
 
-    for y in range(y1, y2 + 1):
-        match action:
-            case "turn on":
-                lights[y] |= mask
-                increase(brightness[y], mask)
+        mask = ((1 << (x2 - x1 + 1)) - 1) << x1
 
-            case "turn off":
-                lights[y] &= ~mask
-                decrease(brightness[y], mask)
+        for y in range(y1, y2 + 1):
+            match action:
+                case "turn on":
+                    lights[y] |= mask
+                    increase(brightness[y], mask)
 
-            case "toggle":
-                lights[y] ^= mask
-                increase(brightness[y], mask, bit=1)
+                case "turn off":
+                    lights[y] &= ~mask
+                    decrease(brightness[y], mask)
 
-            case _:
-                raise ValueError(f"Invalid action: {action}")
+                case "toggle":
+                    lights[y] ^= mask
+                    increase(brightness[y], mask, bit=1)
 
-# Part 1
-print(sum(row.bit_count() for row in lights))
+                case _:
+                    raise ValueError(f"Invalid action: {action}")
 
-# Part 2
-print(sum(
-    plane.bit_count() << bit
-    for row in brightness
-    for bit, plane in enumerate(row)
-))
+    answer1 = sum(row.bit_count() for row in lights)
+
+    return answer1, sum(
+        (
+            plane.bit_count() << bit
+            for row in brightness
+            for bit, plane in enumerate(row)
+        )
+    )
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")

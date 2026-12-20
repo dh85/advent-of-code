@@ -19,7 +19,7 @@ def scores_after(target: int) -> str:
         elf1 = (elf1 + score1 + 1) % len(recipes)
         elf2 = (elf2 + score2 + 1) % len(recipes)
 
-    return "".join(str(score) for score in recipes[target:target + 10])
+    return "".join(str(score) for score in recipes[target : target + 10])
 
 
 def recipes_before(sequence: str) -> int:
@@ -54,10 +54,19 @@ def recipes_before(sequence: str) -> int:
         elf2 = (elf2 + score2 + 1) % len(recipes)
 
 
-data = Path("day14.txt").read_text().strip()
+def part1(data: str) -> str:
+    data = data.strip()
 
-# Part 1
-print(scores_after(int(data)))
+    return scores_after(int(data))
 
-# Part 2
-print(recipes_before(data))
+
+def part2(data: str) -> int:
+    data = data.strip()
+
+    return recipes_before(data)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

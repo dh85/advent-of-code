@@ -1,7 +1,10 @@
 import re
 from pathlib import Path
 
-from intcode import Intcode
+if __package__:
+    from .intcode import Intcode, decode_ascii, encode_ascii, parse_program
+else:
+    from intcode import Intcode, decode_ascii, encode_ascii, parse_program
 
 OPPOSITE = {
     "north": "south",
@@ -22,16 +25,16 @@ CHECKPOINT = "Security Checkpoint"
 
 
 def read_output(computer: Intcode) -> str:
-    output: list[str] = []
+    output: list[int] = []
 
     while (value := computer.run_until_output()) is not None:
-        output.append(chr(value))
+        output.append(value)
 
-    return "".join(output)
+    return decode_ascii(output)
 
 
 def send_command(computer: Intcode, command: str) -> str:
-    computer.inputs.extend(map(ord, command + "\n"))
+    computer.inputs.extend(encode_ascii(command + "\n"))
     return read_output(computer)
 
 
@@ -54,9 +57,7 @@ def parse_section(text: str, heading: str) -> list[str]:
 
 
 def parse_room(text: str) -> tuple[str, list[str], list[str]]:
-    matches = list(
-        re.finditer(r"^== (.+) ==$", text, re.MULTILINE)
-    )
+    matches = list(re.finditer(r"^== (.+) ==$", text, re.MULTILINE))
 
     if not matches:
         raise ValueError(f"No room found in response:\n{text}")
@@ -162,11 +163,7 @@ def solve(program: list[int]) -> str:
     for step in range(1 << len(items)):
         mask = full_mask ^ (step ^ (step >> 1))
 
-        wanted = {
-            item
-            for i, item in enumerate(items)
-            if mask & (1 << i)
-        }
+        wanted = {item for i, item in enumerate(items) if mask & (1 << i)}
 
         for item in sorted(inventory - wanted):
             send_command(computer, f"drop {item}")
@@ -182,16 +179,17 @@ def solve(program: list[int]) -> str:
             return password
 
         if "Alert!" not in response:
-            raise RuntimeError(
-                f"Unexpected checkpoint response:\n{response}"
-            )
+            raise RuntimeError(f"Unexpected checkpoint response:\n{response}")
 
     raise ValueError("No valid inventory combination found")
 
 
-program = [
-    int(value)
-    for value in Path("day25.txt").read_text().strip().split(",")
-]
+def part1(data: str) -> str:
+    program = parse_program(data)
 
-print(f"Part 1: {solve(program)}")
+    return solve(program)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")

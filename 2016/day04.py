@@ -13,9 +13,7 @@ def parse_room(line: str) -> tuple[str, int, str]:
 def is_real(name: str, checksum: str) -> bool:
     counts = Counter(name.replace("-", ""))
 
-    expected = "".join(
-        sorted(counts, key=lambda c: (-counts[c], c))[:5]
-    )
+    expected = "".join(sorted(counts, key=lambda c: (-counts[c], c))[:5])
 
     return expected == checksum
 
@@ -33,23 +31,29 @@ def decrypt(name: str, sector: int) -> str:
     return name.translate(translation)
 
 
-rooms = [
-    parse_room(line)
-    for line in Path("day04.txt").read_text().splitlines()
-]
+def real_rooms(data: str) -> list[tuple[str, int]]:
+    rooms = [parse_room(line) for line in data.splitlines()]
 
-real_rooms = [
-    (name, sector)
-    for name, sector, checksum in rooms
-    if is_real(name, checksum)
-]
+    return [
+        (name, sector) for name, sector, checksum in rooms if is_real(name, checksum)
+    ]
 
-# Part 1
-print(sum(sector for _, sector in real_rooms))
 
-# Part 2
-print(next(
-    sector
-    for name, sector in real_rooms
-    if decrypt(name, sector) == "northpole object storage"
-))
+def part1(data: str) -> int:
+    return sum(sector for _, sector in real_rooms(data))
+
+
+def part2(data: str) -> int:
+    return next(
+        (
+            sector
+            for name, sector in real_rooms(data)
+            if decrypt(name, sector) == "northpole object storage"
+        )
+    )
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

@@ -67,10 +67,19 @@ def simulate(grid: Grid, minutes: int) -> int:
     return resource_value(grid)
 
 
-grid = tuple(Path("day18.txt").read_text().strip().splitlines())
+def part1(data: str) -> int:
+    grid = tuple(data.strip().splitlines())
 
-# Part 1
-print(simulate(grid, 10))
+    return simulate(grid, 10)
 
-# Part 2
-print(simulate(grid, 1_000_000_000))
+
+def part2(data: str) -> int:
+    grid = tuple(data.strip().splitlines())
+
+    return simulate(grid, 1000000000)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

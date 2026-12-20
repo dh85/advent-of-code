@@ -21,7 +21,7 @@ def animate(
         next_rows: list[int] = []
 
         for y in range(1, len(padded) - 1):
-            above, current, below = padded[y - 1:y + 2]
+            above, current, below = padded[y - 1 : y + 2]
 
             neighbours = (
                 above << 1,
@@ -57,19 +57,27 @@ def animate(
     return rows
 
 
-grid = Path("day18.txt").read_text().splitlines()
-width = len(grid[0])
+def part1(data: str) -> int:
+    grid = data.splitlines()
 
-rows = [
-    int(row.replace(".", "0").replace("#", "1"), 2)
-    for row in grid
-]
+    width = len(grid[0])
 
-# Part 1
-print(sum(row.bit_count() for row in animate(rows, width, 100)))
+    rows = [int(row.replace(".", "0").replace("#", "1"), 2) for row in grid]
 
-# Part 2
-print(sum(
-    row.bit_count()
-    for row in animate(rows, width, 100, stuck_corners=True)
-))
+    return sum(row.bit_count() for row in animate(rows, width, 100))
+
+
+def part2(data: str) -> int:
+    grid = data.splitlines()
+
+    width = len(grid[0])
+
+    rows = [int(row.replace(".", "0").replace("#", "1"), 2) for row in grid]
+
+    return sum(row.bit_count() for row in animate(rows, width, 100, stuck_corners=True))
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    print(f"Part 1: {part1(data)}")
+    print(f"Part 2: {part2(data)}")

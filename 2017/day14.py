@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 def knot_hash(text: str) -> str:
-    lengths = list(text.encode("ascii")) + [17, 31, 73, 47, 23]
+    lengths = [*list(text.encode("ascii")), 17, 31, 73, 47, 23]
 
     numbers = list(range(256))
     position = 0
@@ -21,19 +21,13 @@ def knot_hash(text: str) -> str:
             position = (position + length + skip) % 256
             skip += 1
 
-    dense = [
-        reduce(xor, numbers[i:i + 16])
-        for i in range(0, 256, 16)
-    ]
+    dense = [reduce(xor, numbers[i : i + 16]) for i in range(0, 256, 16)]
 
     return bytes(dense).hex()
 
 
 def build_grid(key: str) -> list[int]:
-    return [
-        int(knot_hash(f"{key}-{row}"), 16)
-        for row in range(128)
-    ]
+    return [int(knot_hash(f"{key}-{row}"), 16) for row in range(128)]
 
 
 def count_regions(grid: list[int]) -> int:
@@ -66,12 +60,18 @@ def count_regions(grid: list[int]) -> int:
     return regions
 
 
-key = Path("day14.txt").read_text().strip()
+def solve(data: str) -> tuple[int, int]:
+    key = data.strip()
 
-grid = build_grid(key)
+    grid = build_grid(key)
 
-# Part 1
-print(sum(row.bit_count() for row in grid))
+    answer1 = sum(row.bit_count() for row in grid)
 
-# Part 2
-print(count_regions(grid))
+    return answer1, count_regions(grid)
+
+
+if __name__ == "__main__":
+    data = Path(__file__).with_suffix(".txt").read_text()
+    answer1, answer2 = solve(data)
+    print(f"Part 1: {answer1}")
+    print(f"Part 2: {answer2}")
