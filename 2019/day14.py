@@ -57,7 +57,30 @@ def ore_required(reactions: Reactions, fuel: int = 1) -> int:
 
     return required["ORE"]
 
+def max_fuel(
+    reactions: Reactions,
+    ore_available: int = 1_000_000_000_000,
+) -> int:
+    low, high = 0, 1
+
+    # Find an upper bound that exceeds our ORE budget.
+    while ore_required(reactions, high) <= ore_available:
+        low = high
+        high *= 2
+
+    # Binary search for the largest affordable quantity.
+    while high - low > 1:
+        mid = (low + high) // 2
+
+        if ore_required(reactions, mid) <= ore_available:
+            low = mid
+        else:
+            high = mid
+
+    return low
+
 
 reactions = parse_reactions(Path("day14.txt").read_text())
 
 print(ore_required(reactions))
+print(max_fuel(reactions))
