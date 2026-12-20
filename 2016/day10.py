@@ -1,0 +1,75 @@
+from collections import defaultdict, deque
+from math import prod
+from pathlib import Path
+
+type Destination = tuple[str, int]
+type Rule = tuple[Destination, Destination]
+
+
+def simulate(
+    instructions: list[str],
+) -> tuple[dict[tuple[int, int], int], dict[int, list[int]]]:
+    bots: dict[int, list[int]] = defaultdict(list)
+    outputs: dict[int, list[int]] = defaultdict(list)
+    rules: dict[int, Rule] = {}
+
+    # Parse initial microchips and distribution rules.
+    for instruction in instructions:
+        match instruction.split():
+            case ["value", value, "goes", "to", "bot", bot]:
+                bots[int(bot)].append(int(value))
+
+            case [
+                "bot", bot, "gives", "low", "to",
+                low_type, low_id, "and", "high", "to",
+                high_type, high_id,
+            ]:
+                rules[int(bot)] = (
+                    (low_type, int(low_id)),
+                    (high_type, int(high_id)),
+                )
+
+            case _:
+                raise ValueError(f"Invalid instruction: {instruction}")
+
+    ready = deque(
+        bot for bot, chips in bots.items()
+        if len(chips) == 2
+    )
+
+    comparisons: dict[tuple[int, int], int] = {}
+
+    while ready:
+        bot = ready.popleft()
+
+        low, high = sorted(bots[bot])
+        bots[bot].clear()
+
+        comparisons[low, high] = bot
+
+        for chip, (kind, destination) in zip(
+            (low, high), rules[bot], strict=True
+        ):
+            if kind == "output":
+                outputs[destination].append(chip)
+
+            elif kind == "bot":
+                bots[destination].append(chip)
+
+                if len(bots[destination]) == 2:
+                    ready.append(destination)
+
+            else:
+                raise ValueError(f"Invalid destination: {kind}")
+
+    return comparisons, outputs
+
+
+instructions = Path("day10.txt").read_text().splitlines()
+comparisons, outputs = simulate(instructions)
+
+# Part 1
+print(comparisons[17, 61])
+
+# Part 2
+print(prod(outputs[i][0] for i in range(3)))

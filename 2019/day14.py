@@ -1,0 +1,63 @@
+from collections import Counter
+from graphlib import TopologicalSorter
+from pathlib import Path
+
+type Ingredient = tuple[str, int]
+type Reaction = tuple[int, list[Ingredient]]
+type Reactions = dict[str, Reaction]
+
+
+def parse_chemical(text: str) -> Ingredient:
+    quantity, name = text.split()
+
+    return name, int(quantity)
+
+
+def parse_reactions(data: str) -> Reactions:
+    reactions: Reactions = {}
+
+    for line in data.strip().splitlines():
+        left, right = line.split(" => ")
+
+        name, quantity = parse_chemical(right)
+
+        ingredients = [
+            parse_chemical(item)
+            for item in left.split(", ")
+        ]
+
+        reactions[name] = (quantity, ingredients)
+
+    return reactions
+
+
+def ore_required(reactions: Reactions, fuel: int = 1) -> int:
+    dependencies = {
+        name: tuple(ingredient for ingredient, _ in ingredients)
+        for name, (_, ingredients) in reactions.items()
+    }
+
+    order = tuple(TopologicalSorter(dependencies).static_order())
+
+    required = Counter({"FUEL": fuel})
+
+    # Process requirements from finished products to raw materials.
+    for name in reversed(order):
+        if name == "ORE" or not required[name]:
+            continue
+
+        output_quantity, ingredients = reactions[name]
+
+        batches = (
+            required[name] + output_quantity - 1
+        ) // output_quantity
+
+        for ingredient, amount in ingredients:
+            required[ingredient] += batches * amount
+
+    return required["ORE"]
+
+
+reactions = parse_reactions(Path("day14.txt").read_text())
+
+print(ore_required(reactions))
