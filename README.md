@@ -87,7 +87,7 @@ strings. Local regression comparisons preserve rendered whitespace.
 | 2017 | 25 | 25 |
 | 2018 | 25 | 25 |
 | 2019 | 25 | 25 |
-| 2020 | 0 | 25 |
+| 2020 | 6 | 25 |
 | 2026 | 12 | 12 |
 
 The table counts nonempty scripts, including days with one puzzle answer.
